@@ -7,6 +7,8 @@
 // - /api/me, /mountains.json, /gpx/… : réseau d'abord, cache si hors-ligne ou réseau trop lent ;
 // - miniatures, photos           : cache d'abord (nom de fichier jamais réutilisé) ;
 // - tuiles OSM / IGN             : réseau d'abord (OSM exige la revalidation), cache hors-ligne.
+// « Hors-ligne » comprend aussi une erreur 5xx : serveur arrêté derrière un relais (tunnel
+// Cloudflare : 502/530), qui répond à sa place.
 // Jamais interceptés : écritures (POST/DELETE) et requêtes Range (lecture vidéo).
 // Les caches personnels (pages, data, media) sont vidés par la page à chaque connexion et
 // déconnexion (js/session-utils.js) : un autre compte sur le même appareil n'y a pas accès.
@@ -79,6 +81,7 @@ async function page(req) {
   const cache = await caches.open(CACHE.pages);
   try {
     const res = await fetch(req);
+    if (res.status >= 500) return (await cache.match('/')) || res;
     // Seule la vraie page de la carte est gardée : jamais la page de connexion vers laquelle le
     // serveur redirige quand la session a expiré (res.redirected).
     if (res.ok && !res.redirected && new URL(res.url).pathname === '/') {
@@ -121,6 +124,7 @@ async function networkFirst(req, cacheName, { key = req, timeout, limit } = {}) 
     // Réponses opaques (requête sans CORS) : non mises en cache, leur taille réelle est
     // inconnue et le navigateur leur compte plusieurs Mo de quota chacune.
     if (res.ok && res.type !== 'opaque') await put(cacheName, cache, key, res.clone(), limit);
+    if (res.status >= 500) return (await cache.match(key)) || res;
     return res;
   });
   try {

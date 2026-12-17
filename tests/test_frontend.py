@@ -957,3 +957,28 @@ def test_edit_activity_peak_in_its_view(open_page):
     assert (custom["name"], custom["activity"], custom["activity_grade"]) == ("Pointe Neige Est", "ski", "Ski 3.2")
     assert (custom["lat"], custom["lon"]) == (45.25, 6.45)
     expect(page.locator("#list .peak-item").filter(has_text="Pointe Neige")).to_have_count(0)
+
+
+def test_offline_when_server_down_behind_proxy(browser, site, monkeypatch):
+    """Serveur arrêté derrière le tunnel Cloudflare (530) : la carte s'ouvre depuis le cache."""
+    ctx = browser.new_context()  # service worker actif
+    ctx.route(TILES, lambda route: route.abort())
+    page = ctx.new_page()
+    page.goto(f"{site}/login")
+    page.fill("#login-form input:not([type=password])", "bob")
+    page.fill("#login-form input[type=password]", PASSWORD)
+    page.click("#login-form button[type=submit]")
+    page.wait_for_url(f"{site}/")
+    page.wait_for_function("navigator.serviceWorker.controller")
+    page.reload()  # passe par le service worker : page, /api/me et catalogue mis en cache
+    page.wait_for_selector(".peak-item")
+    page.wait_for_function("caches.open('assets-v1').then(c => c.keys()).then(k => k.length > 5)")
+
+    def down(handler):
+        handler.send_response(530)
+        handler.send_header("Content-Length", "0")
+        handler.end_headers()
+    monkeypatch.setattr(server_app.Handler, "do_GET", down)
+    page.reload()
+    expect(page.locator(".peak-item").first).to_be_visible()
+    ctx.close()
