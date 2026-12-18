@@ -47,7 +47,7 @@ no mandatory glacier, no rope, no via ferrata — on one map, with your personal
 **Everywhere**
 - On a phone: bottom tab bar Map · List · My 3000s · Profile.
 - Installable as an app (PWA) or through the [Android app](android/README.md); works offline
-  for anything already viewed.
+  for anything already viewed, or everything at once via Settings › Offline.
 - Dark mode (follows the system or set in the settings).
 - Several accounts on one instance, each with a private space.
 

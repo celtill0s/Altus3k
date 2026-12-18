@@ -14,6 +14,7 @@ import { initSnowshoeView } from './snowshoe.js';
 import { initCustomPeak } from './custom-peak.js';
 import { initAppBridge } from './app-bridge.js';
 import { initUpdateCheck } from './update-check.js';
+import { initOffline } from './offline.js';
 import { initStorageBanner } from './storage.js';
 import { loadAllGpx } from './gpx.js';
 import { initPeakPanel } from './panel.js';
@@ -61,6 +62,7 @@ async function start() {
   syncMarkers();
   renderList();
   loadAllGpx();
+  initOffline();
 }
 
 start().catch(err => {

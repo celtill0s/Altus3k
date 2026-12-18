@@ -6,6 +6,7 @@
 // - /v/<empreinte>/…             : cache d'abord (URL immuable, voir ASSET_PREFIX côté serveur) ;
 // - /api/me, /mountains.json, /gpx/… : réseau d'abord, cache si hors-ligne ou réseau trop lent ;
 // - miniatures, photos           : cache d'abord (nom de fichier jamais réutilisé) ;
+// - photos du catalogue (/img/peaks/) : cache d'abord ;
 // - tuiles OSM / IGN             : réseau d'abord (OSM exige la revalidation), cache hors-ligne.
 // « Hors-ligne » comprend aussi une erreur 5xx : serveur arrêté derrière un relais (tunnel
 // Cloudflare : 502/530), qui répond à sa place.
@@ -21,7 +22,7 @@ const CACHE = {
   media: 'media-v2',
   tiles: 'tiles-v1'
 };
-const LIMIT = { media: 300, tiles: 3000 }; // nombre d'entrées max (les plus anciennes partent)
+const LIMIT = { media: 1000, tiles: 3000 }; // nombre d'entrées max (les plus anciennes partent)
 const TILE_HOSTS = ['tile.openstreetmap.org', 'data.geopf.fr'];
 const IMAGE_RE = /\.(jpe?g|png|gif|webp)$/i;
 const SLOW_NETWORK_MS = 4000; // au-delà, on sert le cache (réseau faible en montagne)
@@ -58,7 +59,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   if (url.origin === location.origin) {
-    if (req.mode === 'navigate') {
+    // « / » hors navigation : demandé par Paramètres › Hors-ligne (js/offline.js).
+    if (req.mode === 'navigate' || url.pathname === '/') {
       event.respondWith(page(req));
     } else if (url.pathname.startsWith('/v/')) {
       event.respondWith(cacheFirst(req, CACHE.assets));
@@ -67,7 +69,7 @@ self.addEventListener('fetch', (event) => {
       const space = url.searchParams.get('space');
       const key = url.origin + url.pathname + (space ? `?space=${encodeURIComponent(space)}` : '');
       event.respondWith(networkFirst(req, CACHE.data, { key, timeout: SLOW_NETWORK_MS }));
-    } else if (url.pathname.startsWith('/thumbs/') || (url.pathname.startsWith('/photos/') && IMAGE_RE.test(url.pathname))) {
+    } else if (url.pathname.startsWith('/thumbs/') || (url.pathname.startsWith('/photos/') && IMAGE_RE.test(url.pathname)) || url.pathname.startsWith('/img/peaks/')) {
       event.respondWith(cacheFirst(req, CACHE.media, LIMIT.media));
     }
     return;

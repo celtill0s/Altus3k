@@ -35,7 +35,10 @@
   Safari → Share → "Add to Home Screen". The app then opens full screen with its own icon and
   updates itself with the site. A service worker (`static/sw.js`) makes it usable **offline** for
   whatever was already viewed online: the app itself, the list of summits, photos and map tiles
-  already displayed (3,000 max). Offline, changes (done, notes, uploads) fail with a message: they
+  already displayed (3,000 max). The **Settings › Offline › Download for offline use** button
+  fetches the summit sheets, your log, GPX tracks, photos (originals included) and catalogue
+  photos at once; the map (only areas already displayed) and videos are left out. A server that
+  is down behind a relay (Cloudflare tunnel, 502/530 response) also counts as offline. Offline, changes (done, notes, uploads) fail with a message: they
   are not queued.
 - **Android app (APK)**: an alternative to the PWA that does not depend on any browser, with a
   login screen (site account; only the encrypted session is stored — never the password).

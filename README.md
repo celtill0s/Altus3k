@@ -43,7 +43,7 @@ courses personnel.**
 **Partout**
 - Sur téléphone : barre d'onglets Carte · Liste · Mes 3000 · Profil.
 - Installable comme une appli (PWA) ou via l'[appli Android](android/README.md), utilisable
-  hors ligne pour ce qui a déjà été consulté.
+  hors ligne : tout ce qui a déjà été consulté, ou tout d'un coup via Paramètres › Hors-ligne.
 - Mode sombre (automatique ou au choix, dans les paramètres).
 - Plusieurs comptes sur une même instance, chacun avec son espace privé.
 

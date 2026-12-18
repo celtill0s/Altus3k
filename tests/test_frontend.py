@@ -959,27 +959,77 @@ def test_edit_activity_peak_in_its_view(open_page):
     expect(page.locator("#list .peak-item").filter(has_text="Pointe Neige")).to_have_count(0)
 
 
-def test_offline_when_server_down_behind_proxy(browser, site, monkeypatch):
-    """Serveur arrêté derrière le tunnel Cloudflare (530) : la carte s'ouvre depuis le cache."""
+def _login_with_service_worker(browser, site, username):
     ctx = browser.new_context()  # service worker actif
     ctx.route(TILES, lambda route: route.abort())
     page = ctx.new_page()
     page.goto(f"{site}/login")
-    page.fill("#login-form input:not([type=password])", "bob")
+    page.fill("#login-form input:not([type=password])", username)
     page.fill("#login-form input[type=password]", PASSWORD)
     page.click("#login-form button[type=submit]")
     page.wait_for_url(f"{site}/")
     # Pas de wait_for_function : son évaluation de chaîne est bloquée par la CSP (pas d'unsafe-eval).
     page.evaluate("() => navigator.serviceWorker.controller"
                   " || new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r))")
-    page.reload()  # passe par le service worker, qui met en cache avant de répondre
-    page.wait_for_selector(".peak-item")
+    return ctx, page
 
+
+def _server_down(monkeypatch):
+    """Serveur arrêté derrière le tunnel Cloudflare, qui répond 530 à sa place."""
     def down(handler):
         handler.send_response(530)
         handler.send_header("Content-Length", "0")
         handler.end_headers()
     monkeypatch.setattr(server_app.Handler, "do_GET", down)
+
+
+def test_offline_when_server_down_behind_proxy(browser, site, monkeypatch):
+    """Serveur arrêté derrière le tunnel Cloudflare (530) : la carte s'ouvre depuis le cache."""
+    ctx, page = _login_with_service_worker(browser, site, "bob")
+    page.reload()  # passe par le service worker, qui met en cache avant de répondre
+    page.wait_for_selector(".peak-item")
+    _server_down(monkeypatch)
+    page.reload()
+    expect(page.locator(".peak-item").first).to_be_visible()
+    ctx.close()
+
+
+def test_offline_download_button(browser, site, monkeypatch):
+    """Paramètres › Hors-ligne : fiches, GPX, photo (originale comprise) et photos du catalogue."""
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO()
+    Image.new("RGB", (64, 64), "red").save(buf, "JPEG")
+    ctx, page = _login_with_service_worker(browser, site, "bob")
+    page.wait_for_selector(".peak-item")
+    open_peak(page, CATALOG[0]["name"])
+    page.set_input_files("#peak-panel .photos-file-input",
+                         files=[{"name": "sommet.jpg", "mimeType": "image/jpeg", "buffer": buf.getvalue()}])
+    expect(page.locator("#peak-panel .photos-thumb")).to_have_count(1)
+    page.locator("#peak-panel .gpx-file-input").set_input_files(
+        files=[{"name": "trace.gpx", "mimeType": "application/gpx+xml", "buffer": GPX_SAMPLE.encode()}])
+    expect(page.locator("#peak-panel .gpx-detail-toggle")).to_be_visible()
+    page.keyboard.press("Escape")  # visionneuse ouverte sur la photo envoyée
+    expect(page.locator("#photo-lightbox")).to_be_hidden()
+    page.click("#peak-panel-close")
+    # Caches personnels vidés : seul le téléchargement peut les remplir.
+    page.evaluate("async () => { for (const k of await caches.keys()) if (!k.startsWith('assets')) await caches.delete(k); }")
+
+    page.click("#settings-open")
+    page.click("#offline-download")
+    expect(page.locator("#offline-status")).to_contain_text("Dernier téléchargement", timeout=20000)
+
+    photo = storage.user_dir("bob") / "photos" / CATALOG[0]["id"]
+    filename = next(photo.iterdir()).name
+    cached = page.evaluate("""urls => Promise.all(urls.map(u => caches.match(u).then(r => !!r)))""", [
+        f"/photos/bob/{CATALOG[0]['id']}/{filename}",
+        f"/thumbs/bob/480/{CATALOG[0]['id']}/{filename}",
+        f"/gpx/bob/{CATALOG[0]['id']}.gpx",
+        "/" + next(p for p in CATALOG if p.get("image"))["image"]["url"],
+    ])
+    assert cached == [True, True, True, True]
+
+    _server_down(monkeypatch)
     page.reload()
     expect(page.locator(".peak-item").first).to_be_visible()
     ctx.close()

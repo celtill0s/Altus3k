@@ -1,6 +1,6 @@
 // Traces GPX : parsing, statistiques, profil altimétrique, import/export.
 import { escapeHtml } from './util.js';
-import { PEAKS } from './store.js';
+import { PEAKS, session } from './store.js';
 import { apiDelete, apiUpload, peakApiBase } from './api.js';
 import { gpxLayer, map } from './map.js';
 import { activePeakId, refreshPanelFigures } from './panel.js';
@@ -278,7 +278,7 @@ function importGpxFile(p, file, statusEl) {
       map.fitBounds(bounds, { padding: [40, 40] });
       if (statusEl) statusEl.textContent = 'Envoi de la trace au serveur…';
       await apiUpload(`${peakApiBase(p)}/gpx`, file);
-      p.gpx = `/gpx/${encodeURIComponent(p.id)}.gpx`;
+      p.gpx = `/gpx/${encodeURIComponent(session.space)}/${encodeURIComponent(p.id)}.gpx`; // comme le serveur (storage.py)
       refreshGpxRow(p);
       // La ligne GPX vient d'être régénérée : le message va dans son nouvel élément de statut.
       const newStatusEl = document.querySelector('#peak-panel-body .gpx-import-status');
