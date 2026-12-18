@@ -969,10 +969,11 @@ def test_offline_when_server_down_behind_proxy(browser, site, monkeypatch):
     page.fill("#login-form input[type=password]", PASSWORD)
     page.click("#login-form button[type=submit]")
     page.wait_for_url(f"{site}/")
-    page.wait_for_function("navigator.serviceWorker.controller")
-    page.reload()  # passe par le service worker : page, /api/me et catalogue mis en cache
+    # Pas de wait_for_function : son évaluation de chaîne est bloquée par la CSP (pas d'unsafe-eval).
+    page.evaluate("() => navigator.serviceWorker.controller"
+                  " || new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r))")
+    page.reload()  # passe par le service worker, qui met en cache avant de répondre
     page.wait_for_selector(".peak-item")
-    page.wait_for_function("caches.open('assets-v1').then(c => c.keys()).then(k => k.length > 5)")
 
     def down(handler):
         handler.send_response(530)
