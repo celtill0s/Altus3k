@@ -658,6 +658,20 @@ def test_switching_views_keeps_center_and_zoom(open_page):
     assert page.locator("#map").evaluate(CURRENT_OSM_TILES) == ski_tiles
 
 
+def test_base_map_has_tiles_at_every_half_zoom(open_page):
+    """Fond « Auto » : OSM puis IGN, sans trou au demi-zoom de la bascule (8,5 était vide)."""
+    page = open_page("bob")
+    for zoom in (7, 7.5, 8, 8.5, 9, 9.5, 10):
+        page.evaluate("""async zoom => {
+          const { map } = await import(document.querySelector('script[type=module]').src.replace(/main\\.js.*$/, 'map.js'));
+          map.setView([45.2, 6.5], zoom, { animate: false });
+        }""", zoom)
+        z = round(zoom + 0.01)  # niveau de tuiles de Leaflet (Math.round)
+        tiles = page.locator(f"#map img.leaflet-tile[src*='.org/{z}/'], #map img.leaflet-tile[src*='TILEMATRIX={z}&']")
+        page.wait_for_timeout(300)
+        assert tiles.count(), f"zoom {zoom} : aucune tuile"
+
+
 def test_switching_views_keeps_mobile_list_open(open_page):
     page = open_page("bob")
     page.set_viewport_size({"width": 390, "height": 844})

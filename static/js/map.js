@@ -75,7 +75,7 @@ const planIgnPath = ['GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'];
 const baseLayerFactories = {
   'Auto (OSM, puis IGN en zoomant)': () => L.layerGroup([
     osmLayer({ maxZoom: IGN_FROM_ZOOM - 1 }),
-    ignLayer(...planIgnPath, { minZoom: IGN_FROM_ZOOM })
+    ignLayer(...planIgnPath, { minZoom: IGN_FROM_ZOOM - 0.5 }) // zoomSnap 0.5 : 8,5 sinon sans fond
   ]),
   'Plan IGN': () => ignLayer(...planIgnPath),
   'Photos aériennes IGN': () => ignLayer('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'),
