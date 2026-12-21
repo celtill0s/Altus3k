@@ -504,8 +504,9 @@ def test_ski_and_crampon_map_views(open_page):
     expect(ski_items.filter(has_text="Pointe d'Aval")).not_to_contain_text("5.4")
     expect(ski_items.filter(has_text="Aiguille de la Grande Sassière")).to_contain_text("Ski 5.2")
     expect(page.locator("#ski-peaks-list")).to_contain_text("Ski")
-    assert "blur(14px)" in page.locator("#ski-peaks-list").evaluate("element => getComputedStyle(element).backdropFilter")
-    assert page.locator("#ski-peaks-list").evaluate("element => getComputedStyle(element).backgroundColor") == "rgba(245, 243, 238, 0.42)"
+    # même fond que la liste à pied, sans flou (trop coûteux pendant les zooms)
+    assert page.locator("#ski-peaks-list").evaluate("element => getComputedStyle(element).backdropFilter") == "none"
+    assert page.locator("#ski-peaks-list").evaluate("element => getComputedStyle(element).backgroundColor") == "rgba(245, 243, 238, 0.95)"
     expect(ski_items.first.locator(".meta > .badge")).to_have_count(0)  # pas de badge T : seule la cotation ski
     expect(ski_items.first.locator(".activity-grade .badge")).to_be_visible()
     assert page.evaluate("""() => {

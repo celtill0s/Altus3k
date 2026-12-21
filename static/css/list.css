@@ -16,8 +16,6 @@
 }
 .sidebar-glass {
   background: var(--glass-sidebar);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
   border-right: 1px solid var(--glass-edge);
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
 }
