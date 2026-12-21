@@ -19,8 +19,11 @@ compte). Trois rôles :
   autres appareils sont alors déconnectés.
 - Sécurité : mots de passe hachés (scrypt), session dans un cookie
   `HttpOnly`/`Secure`/`SameSite`, protection contre les requêtes forgées
-  (CSRF), **blocage temporaire après 5 échecs de connexion** (par
-  identifiant et par adresse IP). Les droits sont vérifiés par le serveur
+  (CSRF), **blocage temporaire après 5 échecs de connexion** (par adresse IP,
+  et par identifiant depuis cette adresse : personne ne peut bloquer le compte
+  d'un autre), au plus 2 vérifications de mot de passe à la fois (une rafale de
+  connexions ne peut pas épuiser la mémoire), images géantes non décodées pour
+  les miniatures, connexions muettes coupées après 60 s. Les droits sont vérifiés par le serveur
   sur chaque requête (table `ROUTES` de `server/app.py` : toute route non
   déclarée est refusée), et un test couvre chaque route pour chaque rôle
   (`tests/test_server_app.py`, « matrice des droits »).

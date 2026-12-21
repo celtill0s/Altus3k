@@ -304,13 +304,13 @@ def test_revoke_user_keeps_given_token(isolated_dirs):
 
 def test_login_throttle():
     t = auth.LoginThrottle()
-    keys = [("user", "alice"), ("ip", "1.2.3.4")]
+    keys = [("user", "alice", "1.2.3.4"), ("ip", "1.2.3.4")]
     for _ in range(auth.LoginThrottle.MAX_FAILURES - 1):
         t.failure(keys)
     assert t.retry_after(keys) == 0
     t.failure(keys)
     assert t.retry_after(keys) > 0
-    assert t.retry_after([("user", "autre"), ("ip", "5.6.7.8")]) == 0
+    assert t.retry_after([("user", "autre", "5.6.7.8"), ("ip", "5.6.7.8")]) == 0
 
 
 # ---------------------------------------------------------------------------
@@ -344,11 +344,24 @@ def test_login_throttled_after_repeated_failures(client, users):
     status, headers, _ = c.post("/api/login", json_body={"username": "bob", "password": PASSWORD})
     assert status == 429  # même le bon mot de passe est refusé pendant le blocage
     assert int(headers["Retry-After"]) > 0
-    # Depuis une autre adresse, un autre compte n'est pas bloqué.
+    # Depuis une autre adresse, le même compte n'est pas bloqué : un attaquant ne peut pas
+    # verrouiller le compte de quelqu'un d'autre (admin compris) avec de mauvais mots de passe.
     other = client()
-    status, _ = other.json("POST", "/api/login", json_body={"username": "carol", "password": PASSWORD},
+    status, _ = other.json("POST", "/api/login", json_body={"username": "bob", "password": PASSWORD},
                            headers={"CF-Connecting-IP": "203.0.113.7"})
     assert status == 200
+
+
+def test_login_busy_instead_of_running_out_of_memory(client, users, monkeypatch):
+    """Tous les calculs scrypt occupés (rafale de connexions) : 503 plutôt qu'un de plus en mémoire."""
+    slots = threading.BoundedSemaphore(1)
+    slots.acquire()
+    monkeypatch.setattr(auth, "SCRYPT_SLOTS", slots)
+    monkeypatch.setattr(auth, "SCRYPT_WAIT", 0.1)
+    status, headers, _ = client().post("/api/login", json_body={"username": "bob", "password": PASSWORD})
+    assert status == 503 and headers["Retry-After"]
+    slots.release()
+    assert client().login("bob")[0] == 200
 
 
 def test_logout_revokes_session(client, users):
@@ -814,6 +827,18 @@ def test_thumbnail_is_generated_and_cleaned_up(client, users, isolated_dirs):
     assert not cached.exists()
 
 
+def test_thumbnail_refused_for_huge_image(client, users, isolated_dirs):
+    """PNG de quelques Ko annonçant 49 Mpx : pas décodé (mémoire), l'original est servi tel quel."""
+    Image = pytest.importorskip("PIL.Image")
+    buf = io.BytesIO()
+    Image.new("1", (7000, 7000)).save(buf, "PNG")
+    c = logged_in(client, "bob")
+    _, result = upload_photo(c, "pic-de-test", "bombe.png", buf.getvalue())
+    status, headers, data = c.get(f"/thumbs/bob/480/pic-de-test/{result['filename']}")
+    assert status == 200 and data == buf.getvalue()
+    assert not list((isolated_dirs[1] / "users" / "bob" / "thumbs").rglob("*.jpg"))
+
+
 def test_thumbnail_unknown_size_is_404(client, users):
     c = logged_in(client, "bob")
     _, result = upload_photo(c, "pic-de-test", "a.jpg", b"\xff\xd8FAKE")
@@ -963,6 +988,12 @@ def test_healthz_gives_asset_version(client, users):
     status, _, body = client().get("/healthz")
     data = json.loads(body)
     assert status == 200 and data["ok"] is True and re.fullmatch(r"[0-9a-f]{12}", data["version"])
+
+
+@pytest.mark.parametrize("value,live", [("1", True), ("0", False), ("", False)])
+def test_healthz_live_reload_only_with_1(client, users, monkeypatch, value, live):
+    monkeypatch.setenv("LIVE_RELOAD", value)
+    assert ("live" in json.loads(client().get("/healthz")[2])) is live
 
 
 def test_security_headers(client, users):

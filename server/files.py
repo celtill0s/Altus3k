@@ -7,6 +7,7 @@ import hashlib
 import os
 import re
 import secrets
+import threading
 import xml.etree.ElementTree as ET
 from html import escape
 from pathlib import Path
@@ -131,6 +132,13 @@ def parse_range(header, size):
     return start, end
 
 
+# Une image de 25 Mo peut annoncer des centaines de mégapixels (PNG uni) : décodée en entier pour
+# la miniature, elle épuiserait la mémoire. Au-delà de MAX_PIXELS, pas de miniature (l'original est
+# servi tel quel) ; et une seule miniature calculée à la fois.
+MAX_PIXELS = 40_000_000
+THUMB_SLOT = threading.Lock()
+
+
 def make_thumbnail(src: Path, dest: Path, size: int):
     """Génère une version JPEG redimensionnée (orientation EXIF appliquée). Écrit dans un
     fichier temporaire puis renomme : deux requêtes simultanées ne produisent jamais un
@@ -138,7 +146,9 @@ def make_thumbnail(src: Path, dest: Path, size: int):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(f".{dest.name}.{secrets.token_hex(4)}.tmp")
     try:
-        with Image.open(src) as im:
+        with THUMB_SLOT, Image.open(src) as im:
+            if im.width * im.height > MAX_PIXELS:  # en-tête seul lu : rien n'est encore décodé
+                raise ValueError(f"image trop grande pour une miniature : {im.width}×{im.height}")
             im = ImageOps.exif_transpose(im)
             im.thumbnail((size, size))
             im.convert("RGB").save(tmp, "JPEG", quality=82, optimize=True)

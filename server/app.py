@@ -151,6 +151,7 @@ def has_role(principal, role) -> bool:
 class Handler(BaseHTTPRequestHandler):
     server_version = "SummitFR/2.0"
     protocol_version = "HTTP/1.1"
+    timeout = 60  # client muet ou trop lent (envoi octet par octet) : connexion fermée, thread libéré
 
     # ---- utilitaires de réponse ----
     def end_headers(self):
@@ -381,7 +382,7 @@ class Handler(BaseHTTPRequestHandler):
         # version : empreinte des fichiers du site, comparée par les pages ouvertes
         # (js/update-check.js) pour proposer de recharger après une mise à jour.
         # LIVE_RELOAD=1 (développement en local) : les pages se rechargent seules à chaque modif.
-        live = {"live": True} if os.environ.get("LIVE_RELOAD") else {}
+        live = {"live": True} if os.environ.get("LIVE_RELOAD") == "1" else {}
         self._json(200, {"ok": True, "version": files.asset_version(), **live})
 
     def r_login_page(self):
@@ -397,7 +398,8 @@ class Handler(BaseHTTPRequestHandler):
         body = self._read_json()
         username = str(body.get("username", "")).strip().lower()
         password = body.get("password", "")
-        keys = [("user", username), ("ip", self._client_ip())]
+        ip = self._client_ip()
+        keys = [("user", username, ip), ("ip", ip)]
         wait = throttle.retry_after(keys)
         if wait:
             raise ApiError(429, f"trop de tentatives, réessaie dans {wait // 60 + 1} min",
@@ -406,7 +408,7 @@ class Handler(BaseHTTPRequestHandler):
         if not user:
             throttle.failure(keys)
             raise ApiError(401, "identifiant ou mot de passe incorrect")
-        throttle.success(("user", username))
+        throttle.success(("user", username, ip))
         self._set_session_cookie(sessions_store().create(user["username"]))
         self._json(200, user)
 

@@ -19,6 +19,8 @@ import threading
 import time
 from pathlib import Path
 
+from .errors import ApiError
+
 ROLES = ("guest", "member", "admin")
 ROLE_RANK = {role: rank for rank, role in enumerate(ROLES)}
 USERNAME_RE = re.compile(r"[a-z0-9][a-z0-9_-]{1,31}")
@@ -29,6 +31,19 @@ MAX_PASSWORD_LENGTH = 256
 # selon la machine — seulement à la connexion, jamais à chaque requête (sessions ensuite).
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2 ** 15, 8, 1
 SCRYPT_MAXMEM = 64 * 1024 * 1024
+# Au plus 2 calculs scrypt à la fois (2 × 32 Mio) : sans ça, une rafale de connexions parallèles
+# (non authentifiées) épuise la mémoire de la machine. Au-delà de SCRYPT_WAIT secondes d'attente : 503.
+SCRYPT_SLOTS = threading.BoundedSemaphore(2)
+SCRYPT_WAIT = 10
+
+
+def _scrypt(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
+    if not SCRYPT_SLOTS.acquire(timeout=SCRYPT_WAIT):
+        raise ApiError(503, "serveur occupé, réessaie dans un instant", headers={"Retry-After": "5"})
+    try:
+        return hashlib.scrypt(password.encode(), salt=salt, n=n, r=r, p=p, maxmem=SCRYPT_MAXMEM, dklen=32)
+    finally:
+        SCRYPT_SLOTS.release()
 
 
 def _b64(data: bytes) -> str:
@@ -37,8 +52,7 @@ def _b64(data: bytes) -> str:
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    dk = hashlib.scrypt(password.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P,
-                        maxmem=SCRYPT_MAXMEM, dklen=32)
+    dk = _scrypt(password, salt, SCRYPT_N, SCRYPT_R, SCRYPT_P)
     return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${_b64(salt)}${_b64(dk)}"
 
 
@@ -47,8 +61,7 @@ def verify_password(password: str, stored: str) -> bool:
         algo, n, r, p, salt, expected = stored.split("$")
         if algo != "scrypt":
             return False
-        dk = hashlib.scrypt(password.encode(), salt=base64.b64decode(salt), n=int(n), r=int(r),
-                            p=int(p), maxmem=SCRYPT_MAXMEM, dklen=32)
+        dk = _scrypt(password, base64.b64decode(salt), int(n), int(r), int(p))
         return hmac.compare_digest(dk, base64.b64decode(expected))
     except (ValueError, TypeError):
         return False
@@ -234,8 +247,9 @@ class SessionStore:
 
 
 class LoginThrottle:
-    """Bloque temporairement après trop d'échecs, par identifiant ET par adresse IP : deviner un
-    mot de passe devient impraticable (5 essais par quart d'heure)."""
+    """Bloque temporairement après trop d'échecs (5 essais par quart d'heure), par couple
+    (identifiant, adresse IP) et par adresse IP. Pas par identifiant seul : n'importe qui pourrait
+    sinon bloquer le compte d'un autre (admin compris) en tapant exprès de mauvais mots de passe."""
     MAX_FAILURES = 5
     WINDOW = 15 * 60
     LOCKOUT = 15 * 60
