@@ -1196,3 +1196,31 @@ def test_live_reload_only_when_server_says_so(open_page):
     page.wait_for_timeout(2500)
     assert len(navigations) >= 3  # rechargement manuel, puis automatiques
     page.unroute("**/healthz")
+
+
+@pytest.mark.parametrize("activity,field", [("ski", "ski"), ("snowshoe", "snowshoe"), ("crampon", None)])
+def test_activity_views_have_zones_outline_sort_and_todo_filter(open_page, activity, field):
+    page = open_page("bob")
+    page.click(f"#{activity}-view-open")
+    view_map, items = page.locator(f"#{activity}-map"), page.locator(f"#{activity}-peaks-list .peak-item")
+    expect(view_map.locator(".france-outline")).to_have_count(1)
+    zones = view_map.locator(".massif-zone")
+    expect(zones).to_have_count(2)
+    total = items.count()
+    # Tri par nom, puis filtre « Pas encore faits » : plus aucun sommet fait dans la liste.
+    page.select_option(f"#{activity}-peaks-list .summit-map-sort", "name")
+    names = items.locator(".name").all_inner_texts()
+    initials = [unicodedata.normalize("NFD", n)[0].lower() for n in names]
+    assert len(names) == total and initials == sorted(initials)
+    page.click(f"#{activity}-peaks-list .summit-map-todo")
+    expect(page.locator(f"#{activity}-peaks-list .peak-item.is-done")).to_have_count(0)
+    page.click(f"#{activity}-peaks-list .summit-map-todo")
+    expect(items).to_have_count(total)
+    # Clic sur une zone : seuls les sommets de ce massif restent dans la liste.
+    box = zones.nth(0).bounding_box()
+    page.mouse.click(box["x"] + 4, box["y"] + 4)
+    if field:
+        region_peaks = [p for p in CATALOG if p.get(field) and p["region"] == "Alpes"]
+        expect(items).to_have_count(len(region_peaks))
+    else:
+        expect(items).not_to_have_count(total)

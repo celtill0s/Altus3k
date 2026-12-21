@@ -156,16 +156,19 @@ export function setOverlayVisible(name, visible) {
 Object.keys(overlays).forEach(name => { if (overlayState[name]) overlays[name].addTo(map); });
 
 // Contour de la France métropolitaine en gras : le catalogue ne couvre que les sommets français
-// (frontaliers compris), le reste de la carte n'est que du décor.
-const franceOutline = L.polygon(FRANCE_OUTLINE, { className: 'france-outline', fill: false, interactive: false, weight: 3 });
-// Repère de vue d'ensemble seulement : de près, le trait gênerait la lecture de la carte.
+// (frontaliers compris), le reste de la carte n'est que du décor. Repère de vue d'ensemble
+// seulement : de près, le trait gênerait la lecture de la carte. Aussi sur les vues d'activité.
 const OUTLINE_MAX_ZOOM = 10;
-const syncOutline = () => {
-  if (map.getZoom() <= OUTLINE_MAX_ZOOM) franceOutline.addTo(map);
-  else franceOutline.remove();
-};
-map.on('zoomend', syncOutline);
-syncOutline();
+export function addFranceOutline(targetMap) {
+  const outline = L.polygon(FRANCE_OUTLINE, { className: 'france-outline', fill: false, interactive: false, weight: 3 });
+  const sync = () => {
+    if (targetMap.getZoom() <= OUTLINE_MAX_ZOOM) outline.addTo(targetMap);
+    else outline.remove();
+  };
+  targetMap.on('zoomend', sync);
+  sync();
+}
+addFranceOutline(map);
 
 // Échelle métrique (km/m), en bas à gauche.
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);

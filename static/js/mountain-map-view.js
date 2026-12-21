@@ -2,7 +2,8 @@
 // gauche (recherche, filtre par cotation, avertissements de sécurité), les mêmes contrôles que la
 // carte à pied et la même fiche de sommet, complétée d'un bloc « itinéraire ».
 import { escapeHtml } from './util.js';
-import { createBaseLayer, createSlopesLayer, map as baseMap, onBaseLayerChange, visibleCenter } from './map.js';
+import { addFranceOutline, createBaseLayer, createSlopesLayer, map as baseMap, onBaseLayerChange, visibleCenter } from './map.js';
+import { createMassifZones } from './massif-zones.js';
 import { createCollapsibleLegend, createLocateControl, createMarkerLayers, createSeparateAllControl, placeControls } from './map-controls.js';
 import { ROTATE_OPTIONS, createCompassControl } from './map-rotation.js';
 import { makeIcon } from './icons.js';
@@ -85,9 +86,15 @@ export function initMountainMapView({ viewId, mapId, listId, openButtonId, getPe
   const infoFor = peak => (peak.activity ? customInfo(peak) : info(peak));
   const peaksForView = () => [...getPeaks(), ...ACTIVITY_PEAKS.filter(peak => peak.activity === activity)]
     .sort((first, second) => second.altitude_m - first.altitude_m);
-  const filter = { query: '', hidden: new Set() };
+  // focus : ids du massif choisi d'un clic sur sa zone (js/massif-zones.js) ; todo : « Pas encore faits ».
+  const filter = { query: '', hidden: new Set(), focus: null, todo: false, sort: 'altitude' };
   const matches = peak => !filter.hidden.has(infoFor(peak).color) &&
+    (!filter.focus || filter.focus.has(peak.id)) && (!filter.todo || peakState(peak) !== 'done') &&
     (!filter.query || `${peak.name} ${peak.massif}`.toLowerCase().includes(filter.query));
+  let position = null; // dernière position GPS, pour le tri par distance
+  const distanceKm = peak => position.distanceTo([peak.lat, peak.lon]) / 1000;
+  const sorted = peaks => (filter.sort === 'name' ? peaks.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+    : filter.sort === 'distance' && position ? peaks.sort((a, b) => distanceKm(a) - distanceKm(b)) : peaks);
   let map = null;
   let layers = null;
   let items = null;
@@ -104,12 +111,14 @@ export function initMountainMapView({ viewId, mapId, listId, openButtonId, getPe
 
   function renderItems() {
     const peaks = peaksForView();
-    const shown = peaks.filter(matches);
+    const shown = sorted(peaks.filter(matches));
+    const byDistance = filter.sort === 'distance' && position;
     count.textContent = `${shown.length === peaks.length ? peaks.length : `${shown.length} / ${peaks.length}`} sommets · ${title}`;
     items.replaceChildren(...shown.map(peak => {
       const { grade, label, color } = infoFor(peak);
       return createPeakItem(peak, {
         activity: { label: label || grade, color },
+        distance: byDistance ? distanceKm(peak) : null,
         onSelect: () => {
           view.classList.remove('mobile-list-open');
           showPeak(peak);
@@ -130,11 +139,29 @@ export function initMountainMapView({ viewId, mapId, listId, openButtonId, getPe
     tools.className = 'summit-map-filters';
     tools.innerHTML = `
       <input type="search" class="summit-map-search" placeholder="Rechercher un sommet, un massif…" aria-label="Rechercher dans les sommets ${escapeHtml(title)}">
+      <div class="summit-map-list-tools">
+        <select class="summit-map-sort" aria-label="Trier la liste">
+          <option value="altitude">Par altitude</option>
+          <option value="name">Par nom</option>
+          <option value="distance" disabled>Par distance (localise-toi)</option>
+        </select>
+        <button type="button" class="chip personal-only summit-map-todo" aria-pressed="false">Pas encore faits</button>
+      </div>
       <div class="summit-map-chips" role="group" aria-label="Filtrer par cotation">
         ${legend.map(([color, label]) => `<button type="button" class="summit-map-chip" aria-pressed="true" data-color="${escapeHtml(color)}"><i class="difficulty-key" style="background:${escapeHtml(color)}"></i>${escapeHtml(label)}</button>`).join('')}
       </div>`;
     tools.querySelector('input').addEventListener('input', (event) => {
       filter.query = event.target.value.trim().toLowerCase();
+      renderItems();
+    });
+    tools.querySelector('.summit-map-sort').addEventListener('change', (event) => {
+      filter.sort = event.target.value;
+      renderItems();
+    });
+    tools.querySelector('.summit-map-todo').addEventListener('click', (event) => {
+      filter.todo = !filter.todo;
+      event.currentTarget.classList.toggle('active', filter.todo);
+      event.currentTarget.setAttribute('aria-pressed', String(filter.todo));
       renderItems();
     });
     tools.querySelectorAll('.summit-map-chip').forEach(chip => chip.addEventListener('click', () => {
@@ -169,12 +196,14 @@ export function initMountainMapView({ viewId, mapId, listId, openButtonId, getPe
   }
 
   function createMap() {
-    map = L.map(mapId, { zoomControl: false, scrollWheelZoom: true, ...ROTATE_OPTIONS });
+    // zoomSnap 0.5 comme la carte à pied : le zoom repris d'une vue à l'autre reste identique.
+    map = L.map(mapId, { zoomControl: false, scrollWheelZoom: true, zoomSnap: 0.5, ...ROTATE_OPTIONS });
     let baseLayer = createBaseLayer().addTo(map);
     onBaseLayerChange(name => {
       map.removeLayer(baseLayer);
       baseLayer = createBaseLayer(name).addTo(map);
     });
+    addFranceOutline(map);
     const slopesLayer = createSlopesLayer(SLOPES_OPACITY);
     if (slopes) slopesLayer.addTo(map);
     layers = createMarkerLayers(map);
@@ -198,6 +227,20 @@ export function initMountainMapView({ viewId, mapId, listId, openButtonId, getPe
     buildListHeader();
     peaksForView().forEach(peak => addPeak(peak, false));
     renderItems();
+    createMassifZones(map, {
+      getPeaks: () => getPeaks().filter(peak => !peak.custom),
+      list,
+      onFocus: (ids) => { filter.focus = ids; renderItems(); }
+    });
+    // Position GPS : le tri par distance devient possible (liste redessinée seulement s'il est choisi).
+    map.on('locationfound', (event) => {
+      const first = !position;
+      position = event.latlng;
+      const option = list.querySelector('.summit-map-sort option[value=distance]');
+      option.disabled = false;
+      option.textContent = 'Par distance';
+      if (filter.sort === 'distance' && first) renderItems();
+    });
   }
 
   function close() {
