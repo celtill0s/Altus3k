@@ -639,17 +639,18 @@ CURRENT_OSM_TILES = """element => {
 
 def test_switching_views_keeps_center_and_zoom(open_page):
     page = open_page("bob")
-    page.click("#map .leaflet-control-zoom-in")
+    page.click("#map .leaflet-control-zoom-out")  # zoom de départ modifié, puis comparé d'une vue à l'autre
     page.wait_for_timeout(500)
     base_tiles = page.locator("#map").evaluate(CURRENT_OSM_TILES)
-    assert base_tiles and all(tile.startswith("7/") for tile in base_tiles)
+    zoom = base_tiles[0].split("/")[0]
+    assert all(tile.startswith(f"{zoom}/") for tile in base_tiles)
     page.click("#ski-view-open")
     assert page.locator("#ski-map").evaluate(CURRENT_OSM_TILES) == base_tiles
     expect(page.locator("#ski-map .leaflet-control-scale-line")).to_have_text(page.locator("#map .leaflet-control-scale-line").inner_text())
     page.click("#ski-map .leaflet-control-zoom-in")
     page.wait_for_timeout(500)
     ski_tiles = page.locator("#ski-map").evaluate(CURRENT_OSM_TILES)
-    assert ski_tiles != base_tiles and all(tile.startswith("8/") for tile in ski_tiles)
+    assert ski_tiles != base_tiles and all(tile.startswith(f"{int(zoom) + 1}/") for tile in ski_tiles)
     page.click("#crampon-view-open")
     assert page.locator("#crampon-map").evaluate(CURRENT_OSM_TILES) == ski_tiles
     page.click("#mountain-view-open")
@@ -1013,8 +1014,9 @@ def test_offline_download_button(browser, site, monkeypatch):
     page.keyboard.press("Escape")  # visionneuse ouverte sur la photo envoyée
     expect(page.locator("#photo-lightbox")).to_be_hidden()
     page.click("#peak-panel-close")
-    # Caches personnels vidés : seul le téléchargement peut les remplir.
-    page.evaluate("async () => { for (const k of await caches.keys()) if (!k.startsWith('assets')) await caches.delete(k); }")
+    # Tous les caches vidés, fichiers du site compris (comme après une première visite faite avant
+    # l'activation du service worker) : seul le téléchargement peut les remplir.
+    page.evaluate("async () => { for (const k of await caches.keys()) await caches.delete(k); }")
 
     page.click("#settings-open")
     page.click("#offline-download")
@@ -1027,8 +1029,9 @@ def test_offline_download_button(browser, site, monkeypatch):
         f"/thumbs/bob/480/{CATALOG[0]['id']}/{filename}",
         f"/gpx/bob/{CATALOG[0]['id']}.gpx",
         "/" + next(p for p in CATALOG if p.get("image"))["image"]["url"],
+        page.evaluate("() => new URL(document.querySelector('script[type=module]').src).pathname.replace('main.js', 'share.js')"),
     ])
-    assert cached == [True, True, True, True]
+    assert cached == [True, True, True, True, True]
 
     _server_down(monkeypatch)
     page.reload()

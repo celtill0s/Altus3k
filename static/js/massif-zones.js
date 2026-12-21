@@ -6,7 +6,7 @@ import { PEAKS, state } from './store.js';
 import { map, syncMarkers, visibleCenter } from './map.js';
 import { renderList } from './sidebar.js';
 
-const REGIONS_MAX_ZOOM = 7; // vue d'ensemble (France entière : zoom 6 au chargement) : Alpes, Pyrénées
+const REGIONS_MAX_ZOOM = 8; // vue d'ensemble (zoom 7 à 8 au chargement selon l'écran) : Alpes, Pyrénées
 const SUBS_MAX_ZOOM = 10;   // jusqu'ici : sous-massifs ; au-delà, plus de rectangles
 const MERGE_DEG = 0.4;      // ~45 km : rayon de rattachement d'un sous-massif d'un seul sommet
 // Marge autour des sommets, en degrés de latitude (~111 km par degré) : large autour d'un massif
@@ -63,12 +63,12 @@ function boundsOf(peaks, margin) {
   return L.latLngBounds([b.getSouth() - margin, b.getWest() - dLon], [b.getNorth() + margin, b.getEast() + dLon]);
 }
 
-// Recadre sur des limites en laissant libre la liste à gauche (ordinateur) et la barre du haut,
-// au moins au zoom `minZoom`. Renvoie le zoom visé (connu avant la fin de l'animation).
-function fitTo(bounds, minZoom = 0) {
+// Recadre sur des limites en laissant libre la liste à gauche (ordinateur) et la barre du haut.
+// Renvoie le zoom visé (connu avant la fin de l'animation).
+function fitTo(bounds) {
   const list = document.getElementById('sidebar');
   const left = window.matchMedia('(max-width: 760px)').matches || !list ? 16 : list.offsetWidth + 16;
-  const zoom = Math.max(minZoom, map.getBoundsZoom(bounds, false, L.point(left + 16, 86)));
+  const zoom = map.getBoundsZoom(bounds, false, L.point(left + 16, 86));
   map.flyTo(visibleCenter(bounds.getCenter(), zoom), zoom, { duration: 1.2 }); // zoom progressif, pas un saut
   return zoom;
 }
@@ -84,12 +84,13 @@ function setFocus(peaks, zoom) {
   renderList();
 }
 
-function zone(bounds, label, peaks, minZoom) {
+function zone(bounds, label, peaks) {
   const rect = L.rectangle(bounds, { className: 'massif-zone', weight: 1.5 });
   rect.bindTooltip(label, { permanent: true, direction: 'center', className: 'massif-zone-label' });
   rect.on('click', (e) => {
     L.DomEvent.stop(e);
-    setFocus(peaks, fitTo(bounds, minZoom));
+    setFocus(peaks, fitTo(bounds));
+    update();
   });
   return rect;
 }
@@ -98,18 +99,18 @@ const catalog = () => PEAKS.filter(p => !p.custom);
 const layer = L.layerGroup().addTo(map);
 let shown = null; // 'regions', 'sub' ou null
 
-// Vue d'ensemble : Alpes et Pyrénées ; un clic recadre au moins au niveau des sous-massifs.
+// Vue d'ensemble : Alpes et Pyrénées ; un clic recadre sur le massif et montre ses sous-massifs.
 function regionZones() {
   return REGIONS.map(region => {
     const peaks = catalog().filter(p => p.region === region);
-    return peaks.length && zone(boundsOf(peaks, REGION_MARGIN_DEG), `${region} · ${peaks.length}`, peaks, REGIONS_MAX_ZOOM + 1);
+    return peaks.length && zone(boundsOf(peaks, REGION_MARGIN_DEG), `${region} · ${peaks.length}`, peaks);
   }).filter(Boolean);
 }
 
 // Zoom intermédiaire : sous-massifs de tous les massifs.
 function subZones() {
   return REGIONS.flatMap(region => [...subMassifGroups(catalog().filter(p => p.region === region))]
-    .map(([name, peaks]) => zone(boundsOf(peaks, SUB_MARGIN_DEG), `${name} · ${peaks.length}`, peaks, 0)));
+    .map(([name, peaks]) => zone(boundsOf(peaks, SUB_MARGIN_DEG), `${name} · ${peaks.length}`, peaks)));
 }
 
 function update() {
@@ -118,7 +119,8 @@ function update() {
     if (z >= focusZoom) focusReached = true;
     else if (focusReached) setFocus(null);
   }
-  const want = z <= REGIONS_MAX_ZOOM ? 'regions' : z <= SUBS_MAX_ZOOM ? 'sub' : null;
+  // Massif choisi d'un clic : ses sous-massifs, même si le recadrage reste au zoom des massifs.
+  const want = z > SUBS_MAX_ZOOM ? null : state.focus || z > REGIONS_MAX_ZOOM ? 'sub' : 'regions';
   if (want === shown) return;
   shown = want;
   layer.clearLayers();

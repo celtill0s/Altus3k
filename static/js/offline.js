@@ -14,7 +14,12 @@ function storageKey() {
 }
 
 export function offlineUrls(peaks) {
-  const urls = new Set(['/', '/api/me', '/mountains.json']);
+  // Fichiers du site (/v/<empreinte>/…) chargés par cette page : en cache seulement s'ils sont passés
+  // par le service worker, pas ceux de la toute première visite (avant son activation).
+  // share.js : chargé seulement au clic sur « Partager ma progression » (js/mine.js).
+  const assets = performance.getEntriesByType('resource').map(e => new URL(e.name).pathname)
+    .filter(path => path.startsWith('/v/'));
+  const urls = new Set(['/', '/api/me', '/mountains.json', ...assets, new URL('./share.js', import.meta.url).pathname]);
   for (const p of peaks) {
     if (p.gpx) urls.add(p.gpx);
     if (p.image?.url && /^img\/peaks\/[a-z0-9-]+\.jpg$/.test(p.image.url)) urls.add('/' + p.image.url);

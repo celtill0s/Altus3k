@@ -42,9 +42,10 @@
   déjà été consulté avec du réseau : l'appli elle-même, la liste des
   sommets, les photos et les tuiles de carte déjà affichées (3 000 max).
   Le bouton **Paramètres › Hors-ligne › Télécharger pour le hors-ligne**
-  récupère d'un coup les fiches, le carnet, les traces GPX, les photos
-  (originales comprises) et celles du catalogue ; restent exclues la carte
-  (seulement les zones déjà affichées) et les vidéos. Un serveur arrêté
+  récupère d'un coup le site lui-même (scripts, styles, icônes), les fiches, le carnet, les traces GPX, les photos
+  (originales comprises), celles du catalogue et de quoi partager sa progression (Mes 3000) ;
+  restent exclus la carte (seulement les zones déjà affichées), les vidéos et la météo (lien
+  meteoblue). Un serveur arrêté
   derrière un relais (tunnel Cloudflare, réponse 502/530) compte aussi
   comme hors-ligne. Hors-ligne, les modifications (coché, commentaire, upload) échouent avec
   un message : elles ne sont pas mises en attente.

@@ -7,7 +7,8 @@ import { ROTATE_OPTIONS, createCompassControl } from './map-rotation.js';
 import { openPeakPanel } from './panel.js';
 import { FRANCE_OUTLINE } from './france-outline.js';
 
-export const map = L.map('map', { zoomControl: true, ...ROTATE_OPTIONS });
+// zoomSnap 0.5 : la vue de départ sur ordinateur cadre la France au plus près (entre deux zooms).
+export const map = L.map('map', { zoomControl: true, zoomSnap: 0.5, ...ROTATE_OPTIONS });
 
 // Sur ordinateur, la liste (verre dépoli) recouvre la gauche de la carte : la zone vraiment
 // visible est décalée vers la droite d'une demi-largeur de liste. Les recentrages en tiennent
@@ -30,7 +31,11 @@ export function flyToVisible(latlng, zoom, options) {
   map.flyTo(visibleCenter(latlng, zoom), zoom, options);
 }
 
-map.setView(visibleCenter([44.8, 4.0], 6), 6);
+// Départ : cadré sur les 3000 (Pyrénées à l'ouest, Alpes à l'est, catalogue : 42,7-46,0° N,
+// -0,2-7,4° E), pas sur toute la France.
+map.fitBounds([[42.2, -1.0], [46.5, 8.0]], {
+  paddingTopLeft: [hiddenLeftWidth(document.getElementById('sidebar')) + 8, 64], paddingBottomRight: [8, 8]
+});
 
 // --- Fonds de carte ---
 // IGN : flux WMTS public de la Géoplateforme (data.geopf.fr), gratuit et sans clé. Le SCAN 25
