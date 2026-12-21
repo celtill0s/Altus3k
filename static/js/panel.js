@@ -1,4 +1,13 @@
 // Panneau flottant de détail d'un sommet (fait, commentaire, médias, GPX).
+import { lineIcon } from './icons.js';
+
+// Prévisions meteoblue au point exact et à l'altitude du sommet (format d'URL lat N lon E altitude) :
+// un simple lien, rien n'est chargé tant qu'on ne clique pas.
+export function meteoblueUrl(p) {
+  const lat = Number(p.lat), lon = Number(p.lon);
+  const coord = (v, pos, neg) => `${Math.abs(v).toFixed(4)}${v >= 0 ? pos : neg}`;
+  return `https://www.meteoblue.com/fr/meteo/semaine/${coord(lat, 'N', 'S')}${coord(lon, 'E', 'W')}${Math.round(Number(p.altitude_m)) || ''}`;
+}
 import { escapeHtml, formatLongDate, safeUrl, todayIso } from './util.js';
 import { DIFF_COLORS, DIFF_CRITERIA } from './config.js';
 import { ACTIVITY_PEAKS, doneSet, session, PEAKS, wishSet } from './store.js';
@@ -67,9 +76,9 @@ function popupHtml(p, activity) {
     <div class="pop-banner" style='${peakImageStyle(p, 280, 110, 1.5).replace(/'/g, '&#39;')}'></div>
     ${imageCreditHtml(p)}
     <h3>${name}${p.custom ? ' <span class="pop-custom-tag">ajout perso</span>' : ''}</h3>
-    <div class="pop-meta">${escapeHtml(p.altitude_m)} m &middot; ${p.massif ? `${escapeHtml(p.massif)} &middot; ` : ''}${escapeHtml(p.region)} &middot; <a href="https://www.google.com/maps?q=${Number(p.lat)},${Number(p.lon)}" target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a></div>
+    <div class="pop-meta">${escapeHtml(p.altitude_m)} m &middot; ${p.massif ? `${escapeHtml(p.massif)} &middot; ` : ''}${escapeHtml(p.region)} &middot; <a href="https://www.google.com/maps?q=${Number(p.lat)},${Number(p.lon)}" target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a> &middot; <a href="${meteoblueUrl(p)}" target="_blank" rel="noopener noreferrer">Météo (meteoblue)</a></div>
     ${hiking ? `<span class="badge" style="background:${color}">${diff}</span>` : ''}
-    ${hasCoords(p) ? '<button type="button" class="pop-3d-btn" title="Relief en 3D autour du sommet">&#9968; Vue 3D</button>' : ''}
+    ${hasCoords(p) ? `<button type="button" class="pop-3d-btn" title="Relief en 3D autour du sommet">${lineIcon('mountain')} Vue 3D</button>` : ''}
     <div class="pop-figures">${figuresHtml(p)}</div>
     ${activity ? activityBlockHtml(activity) : ''}
     ${showNotes ? `<div class="pop-notes">${notes}</div>
@@ -83,7 +92,7 @@ function popupHtml(p, activity) {
     </div>` : ''}
     <div class="pop-actions">
       <label class="pop-done-row pop-action ${checked ? 'on' : ''}"><input type="checkbox" class="pop-done-checkbox" ${checked} ${session.canEdit ? '' : 'disabled'}/> Sommet fait</label>
-      <button type="button" class="pop-action pop-wish-btn ${wishSet.has(p.id) ? 'on' : ''}" aria-pressed="${wishSet.has(p.id)}" ${session.canEdit ? '' : 'disabled'}>${wishSet.has(p.id) ? '&#9733;' : '&#9734;'} Envie</button>
+      <button type="button" class="pop-action pop-wish-btn ${wishSet.has(p.id) ? 'on' : ''}" aria-pressed="${wishSet.has(p.id)}" ${session.canEdit ? '' : 'disabled'}>${lineIcon('star', { filled: wishSet.has(p.id) })} Envie</button>
     </div>
     <label class="pop-date-row" ${checked ? '' : 'hidden'}>Date d'ascension
       <input type="date" class="pop-done-date" value="${escapeHtml(p.done_date || '')}" max="${todayIso()}" ${session.canEdit ? '' : 'disabled'} />
@@ -140,7 +149,7 @@ function refreshPanelState(p) {
   const wishBtn = root.querySelector('.pop-wish-btn');
   wishBtn.classList.toggle('on', wish);
   wishBtn.setAttribute('aria-pressed', String(wish));
-  wishBtn.innerHTML = `${wish ? '&#9733;' : '&#9734;'} Envie`;
+  wishBtn.innerHTML = `${lineIcon('star', { filled: wish })} Envie`;
   root.querySelector('.pop-date-row').hidden = !done;
   root.querySelector('.pop-done-date').value = p.done_date || '';
   root.querySelector('.pop-figures').innerHTML = figuresHtml(p);

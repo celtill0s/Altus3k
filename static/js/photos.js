@@ -1,4 +1,5 @@
 // Photos/vidéos d'un sommet : grille de miniatures, upload, suppression.
+import { lineIcon } from './icons.js';
 import { escapeHtml, isVideoFile } from './util.js';
 import { apiDelete, apiUpload, mediaUrls, peakApiBase } from './api.js';
 import { openLightbox } from './lightbox.js';
@@ -61,9 +62,9 @@ function renderPhotosGrid(p, grid, highlightKeys) {
 
 export function photosRowHtml(p) {
   return `<div class="photos-row" data-id="${escapeHtml(p.id)}">
-    <div class="photos-label">📷 Photos &amp; vidéos</div>
+    <div class="photos-label">${lineIcon('camera')} Photos &amp; vidéos</div>
     <div class="photos-grid"></div>
-    <button type="button" class="gpx-btn photos-add">➕ Ajouter des photos/vidéos</button>
+    <button type="button" class="gpx-btn photos-add">${lineIcon('plus')} Ajouter des photos/vidéos</button>
     <input type="file" class="photos-file-input" accept="image/*,video/*" multiple hidden />
     <div class="gpx-status photos-status"></div>
   </div>`;

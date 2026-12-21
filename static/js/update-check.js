@@ -28,7 +28,22 @@ async function check() {
   } catch { /* hors ligne : on réessaiera au prochain retour au premier plan */ }
 }
 
+// Développement (serveur lancé avec LIVE_RELOAD=1) : la page se recharge d'elle-même, une
+// seconde au plus après chaque modification d'un fichier du site.
+// En production (pas de LIVE_RELOAD), une seule requête au chargement, puis plus rien.
+let live = false;
+async function liveReload() {
+  try {
+    const data = await (await fetch('/healthz', { cache: 'no-store' })).json();
+    live = !!data.live;
+    if (!live) return;
+    if (data.version && data.version !== CURRENT) return location.reload();
+  } catch { /* hors ligne, ou serveur de développement en cours de redémarrage */ }
+  if (live) setTimeout(liveReload, 1000);
+}
+
 export function initUpdateCheck() {
+  if (CURRENT) liveReload();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) check(); }); // page restaurée du cache
   window.addEventListener('focus', check);

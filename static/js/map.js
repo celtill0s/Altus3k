@@ -5,6 +5,7 @@ import { MOUNTAIN_PATH, makeIcon } from './icons.js';
 import { createCollapsibleLegend, createLocateControl, createMarkerLayers, createSeparateAllControl, placeControls } from './map-controls.js';
 import { ROTATE_OPTIONS, createCompassControl } from './map-rotation.js';
 import { openPeakPanel } from './panel.js';
+import { FRANCE_OUTLINE } from './france-outline.js';
 
 export const map = L.map('map', { zoomControl: true, ...ROTATE_OPTIONS });
 
@@ -149,6 +150,18 @@ export function setOverlayVisible(name, visible) {
 }
 Object.keys(overlays).forEach(name => { if (overlayState[name]) overlays[name].addTo(map); });
 
+// Contour de la France métropolitaine en gras : le catalogue ne couvre que les sommets français
+// (frontaliers compris), le reste de la carte n'est que du décor.
+const franceOutline = L.polygon(FRANCE_OUTLINE, { className: 'france-outline', fill: false, interactive: false, weight: 3 });
+// Repère de vue d'ensemble seulement : de près, le trait gênerait la lecture de la carte.
+const OUTLINE_MAX_ZOOM = 10;
+const syncOutline = () => {
+  if (map.getZoom() <= OUTLINE_MAX_ZOOM) franceOutline.addTo(map);
+  else franceOutline.remove();
+};
+map.on('zoomend', syncOutline);
+syncOutline();
+
 // Échelle métrique (km/m), en bas à gauche.
 L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
 
@@ -194,7 +207,7 @@ export function syncMarkers() {
 // bouton « Liste » occupe le bas à droite).
 // Mini-marqueur (même dessin que sur la carte, en gris neutre) pour la légende des états.
 function legendMarker(state) {
-  const path = state === 'todo'
+  const path = state !== 'done'
     ? `<path d="${MOUNTAIN_PATH}" fill="#fff" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>`
     : `<path d="${MOUNTAIN_PATH}" fill="#6b7280" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`;
   const badge = { done: '<span class="legend-badge">&#10003;</span>', wish: '<span class="legend-badge wish">&#9733;</span>' }[state] || '';

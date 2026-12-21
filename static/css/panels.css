@@ -141,8 +141,15 @@
 .admin-actions button { padding: 6px 10px; font-size: 12px; }
 
 /* ---- Ordinateur / mobile ---- */
+/* Ordinateur : Paramètres et Mes 3000 en fenêtre centrée sur fond assombri (un clic à côté la
+   ferme, voir js/settings.js et js/mine.js), au lieu d'un volet à droite. */
 @media (min-width: 761px) {
-  #settings-header, #mine-header { padding-top: 66px; } /* sous la barre d'outils */
+  #settings-panel, #mine-view {
+    top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%);
+    width: min(560px, 92vw); max-height: min(84vh, 780px); z-index: 2500;
+    border: 1px solid var(--hairline); border-radius: 16px; background: var(--panel); /* opaque : la carte ne transparaît pas */
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35), 0 20px 50px rgba(0, 0, 0, 0.3);
+  }
 }
 @media (max-width: 760px) {
   /* ⚙ et Mes 3000 deviennent des onglets plein écran, au-dessus de la barre d'onglets. */
@@ -166,3 +173,10 @@
   }
   #tab-bar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
+/* Partager ma progression (js/share.js) : image générée sur l'appareil. */
+.mine-share {
+  margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; border-radius: 10px; border: 1px solid var(--accent-bg); background: transparent;
+  color: var(--accent); font-weight: 600; font-size: 13.5px; cursor: pointer;
+}
+.mine-share:hover { background: var(--accent-bg); color: #fff; }

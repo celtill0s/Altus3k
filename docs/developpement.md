@@ -75,6 +75,8 @@ construction de l'image Docker et celle de l'APK.
 
 Pour essayer sans toucher à tes données : `DATA_DIR=/tmp/essai PORT=8765 python3 server/app.py`
 (après un `create-admin` avec le même `DATA_DIR`).
+Ajouter `LIVE_RELOAD=1` pour que les pages ouvertes se rechargent seules à chaque modification
+d'un fichier de `static/` (vérification chaque seconde ; jamais activé en production).
 
 ## Captures d'écran du README
 

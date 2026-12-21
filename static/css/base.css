@@ -95,7 +95,6 @@ body.has-storage-banner #app { flex: 1; min-height: 0; height: auto; }
 /* ---- États de la page (classes sur <body>) ---- */
 /* Invité (pas d'espace personnel) : rien de ce qu'un utilisateur ajoute n'est affiché. */
 body.no-space .personal-only,
-body.no-space .done-check,
 body.no-space .pop-done-row,
 body.no-space .pop-comment-row,
 body.no-space .photos-row,
@@ -107,4 +106,12 @@ body.readonly .photo-del,
 body.readonly .gpx-import,
 body.readonly .gpx-replace,
 body.readonly .gpx-delete { display: none !important; }
-body.readonly .done-check:disabled, body.readonly .pop-done-checkbox:disabled { cursor: not-allowed; }
+body.readonly .pop-done-checkbox:disabled { cursor: not-allowed; }
+
+/* Icônes au trait (js/icons.js, lineIcon) : taille du texte, couleur du texte. */
+.line-icon {
+  width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.line-icon.filled { fill: currentColor; }
+.photos-label .line-icon { width: 1.3em; height: 1.3em; }

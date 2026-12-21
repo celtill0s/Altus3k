@@ -5,6 +5,7 @@ import { escapeHtml } from './util.js';
 import { initAccount } from './account.js';
 import { initAdmin } from './admin.js';
 import { buildMarkers, syncMarkers } from './map.js';
+import { initMassifZones } from './massif-zones.js';
 import { initSettings } from './settings.js';
 import { initTabs } from './tabs.js';
 import { initLightbox } from './lightbox.js';
@@ -19,10 +20,8 @@ import { initStorageBanner } from './storage.js';
 import { loadAllGpx } from './gpx.js';
 import { initPeakPanel } from './panel.js';
 import { initSidebar, renderChipsAll, renderList } from './sidebar.js';
-import { MOUNTAIN_PATH } from './icons.js';
 
 document.body.append(document.getElementById('map-toolbar'));
-document.getElementById('mountain-view-icon').setAttribute('d', MOUNTAIN_PATH);
 
 initPeakPanel();
 initLightbox();
@@ -58,6 +57,7 @@ async function start() {
   data.filter(p => p.done).forEach(p => doneSet.add(p.id));
   data.filter(p => p.wish).forEach(p => wishSet.add(p.id));
   buildMarkers();
+  initMassifZones();
   renderChipsAll();
   syncMarkers();
   renderList();

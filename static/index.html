@@ -33,6 +33,15 @@
     <div id="space-banner" hidden>👁 Espace de <strong id="space-banner-name"></strong> — lecture seule · <a href="/">Revenir à mon espace</a></div>
     <div id="sidebar-top">
       <input id="search" type="search" placeholder="Rechercher un sommet, un massif…" aria-label="Rechercher un sommet ou un massif" />
+      <div id="list-tools">
+        <select id="sort" aria-label="Trier la liste">
+          <option value="default">Tri par défaut</option>
+          <option value="altitude">Par altitude</option>
+          <option value="name">Par nom</option>
+          <option value="distance" disabled>Par distance (localise-toi)</option>
+        </select>
+        <button type="button" id="todo-only" class="chip personal-only" aria-pressed="false">Pas encore faits</button>
+      </div>
       <div id="count"></div>
     </div>
     <div id="list"><div id="loading">Chargement de mountains.json…</div></div>
@@ -42,19 +51,16 @@
     <div id="map-toolbar">
       <div id="map-view-tools" class="map-tool-group" role="group" aria-label="Vues des sommets">
       <button type="button" id="mountain-view-open" class="tool-btn active" title="Carte des sommets à pied" aria-label="Carte des sommets à pied" aria-pressed="true" aria-controls="map">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="mountain-view-icon" /></svg><span class="tool-label">À pied</span>
+        <span class="tool-icon icon-a-pied" aria-hidden="true"></span><span class="tool-label">À pied</span>
       </button>
       <button type="button" id="crampon-view-open" class="tool-btn" title="Carte des sommets crampons + piolet" aria-label="Carte crampons + piolet" aria-expanded="false" aria-controls="crampon-view">
-        <!-- piolet : manche en diagonale avec sa pointe, tête (pic recourbé d'un côté, panne de l'autre) -->
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 15.2 7.4" /><path d="M11 4.6 15.2 7.4Q19.4 10.2 20.5 15" /><path d="M9.6 6.5 12.4 2.8" /><path d="m3.6 22.6 1.4-1.6" /></svg><span class="tool-label">Crampons</span>
+        <span class="tool-icon icon-crampons" aria-hidden="true"></span><span class="tool-label">Crampons</span>
       </button>
       <button type="button" id="ski-view-open" class="tool-btn" title="Carte des sommets à ski" aria-label="Carte ski" aria-expanded="false" aria-controls="ski-view">
-        <!-- skieur : tête, buste penché, bâton, skis à spatule relevée -->
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4" r="1.8" /><path d="M14.5 7.5 10 11l3.5 2.5-2 4.5" /><path d="m10 11-3 4" /><path d="M2.5 16.5 19 21.5q2.2.6 2.5-1.4" /></svg><span class="tool-label">Ski</span>
+        <span class="tool-icon icon-ski" aria-hidden="true"></span><span class="tool-label">Ski</span>
       </button>
       <button type="button" id="snowshoe-view-open" class="tool-btn" title="Carte des sommets en raquettes" aria-label="Carte raquettes" aria-expanded="false" aria-controls="snowshoe-view">
-        <!-- raquette à neige : cadre en goutte, traverses du tamis, fixation -->
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3.6 0 5.5 4 5.5 9.5S15.3 22 12 22s-5.5-5-5.5-10.5S8.4 2 12 2z" /><path d="M7 8h10M6.6 13h10.8M8 18h8" /><path d="M10 8v5M14 8v5" /></svg><span class="tool-label">Raquettes</span>
+        <span class="tool-icon icon-raquettes" aria-hidden="true"></span><span class="tool-label">Raquettes</span>
       </button>
       </div>
       <div id="map-action-tools" class="map-tool-group" role="group" aria-label="Actions personnelles">

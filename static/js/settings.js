@@ -63,6 +63,13 @@ export function initSettings() {
     // Échap ferme d'abord les fenêtres ouvertes par-dessus (mot de passe, utilisateurs…).
     if (e.key === 'Escape' && !panel.hidden && !document.querySelector('.modal:not([hidden]), #admin-view:not([hidden])')) setOpen(false);
   });
+  // Ordinateur : fenêtre centrée, un clic sur le fond assombri la ferme (pas les fenêtres ouvertes
+  // par-dessus depuis les paramètres : mot de passe, utilisateurs…).
+  document.addEventListener('pointerdown', (e) => {
+    if (panel.hidden || window.matchMedia('(max-width: 760px)').matches) return;
+    if (e.target.closest('#settings-panel, #settings-open, .modal, #admin-view')) return;
+    setOpen(false);
+  });
   renderThemeOptions();
   renderBaseLayerOptions();
   bindOverlay('overlay-gpx', 'gpx');

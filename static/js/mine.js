@@ -5,6 +5,7 @@ import { REGIONS } from './config.js';
 import { PEAKS, doneSet, session, wishSet } from './store.js';
 import { escapeHtml, formatDate } from './util.js';
 import { showPeak } from './sidebar.js';
+import { lineIcon } from './icons.js';
 
 const fmt = n => n.toLocaleString('fr-FR');
 
@@ -67,6 +68,7 @@ function mineHtml() {
       ${foldHtml('wish', '★', `${wishes.length}`, `envie${wishes.length > 1 ? 's' : ''} dans ta liste`,
         wishes.map(p => peakRow(p, `${fmt(p.altitude_m)} m`)).join(''))}
     </div>
+    <button type="button" class="mine-share">${lineIcon('share')} Partager ma progression</button>
     ${customDone ? `<p class="mine-note">+ ${customDone} sommet${customDone > 1 ? 's' : ''} ajouté${customDone > 1 ? 's' : ''} à la main, hors catalogue.</p>` : ''}
   `;
 }
@@ -79,6 +81,8 @@ export function refreshMine() {
   const open = new Set([...body.querySelectorAll('details[open]')].map(d => d.dataset.key));
   body.innerHTML = mineHtml();
   body.querySelectorAll('details').forEach(d => { d.open = open.has(d.dataset.key); });
+  // Chargé au premier clic seulement : inutile au démarrage (et hors-ligne).
+  body.querySelector('.mine-share')?.addEventListener('click', () => import('./share.js').then(m => m.shareProgress()));
   body.querySelectorAll('.mine-peak').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = PEAKS.find(x => x.id === btn.dataset.id);
@@ -99,3 +103,9 @@ export function setMineOpen(open) {
 }
 
 document.getElementById('mine-close').addEventListener('click', () => setMineOpen(false));
+// Ordinateur : fenêtre centrée, un clic sur le fond assombri la ferme.
+document.addEventListener('pointerdown', (e) => {
+  if (document.getElementById('mine-view').hidden || window.matchMedia('(max-width: 760px)').matches) return;
+  if (e.target.closest('#mine-view, #mine-open')) return;
+  setMineOpen(false);
+});

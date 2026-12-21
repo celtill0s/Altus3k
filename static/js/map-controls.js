@@ -22,8 +22,32 @@ export function createPeakClusterGroup() {
  * (bouton œil). show() ajoute ou retire un marqueur (filtres) dans le calque actif ; le mode
  * « séparé » choisi reste actif quand les filtres changent.
  */
+// Étiquettes d'altitude recouvertes par un autre marqueur (bulle de groupe ou autre sommet) :
+// masquées, plutôt qu'un chiffre à moitié caché. Un simple coin qui déborde est toléré (plus
+// d'un tiers de l'étiquette recouvert pour la masquer). Recalculé après chaque déplacement ou zoom.
+export function hideCoveredAltitudes(map) {
+  const container = map.getContainer();
+  const shapes = [...container.querySelectorAll('.leaflet-marker-icon svg')]
+    .map(svg => [svg.closest('.leaflet-marker-icon'), svg.getBoundingClientRect()]);
+  container.querySelectorAll('.peak-icon-alt').forEach(alt => {
+    const own = alt.closest('.leaflet-marker-icon');
+    const r = alt.getBoundingClientRect();
+    const area = r.width * r.height;
+    alt.classList.toggle('covered', area > 0 && shapes.some(([icon, b]) => icon !== own
+      && Math.max(0, Math.min(b.right, r.right) - Math.max(b.left, r.left))
+       * Math.max(0, Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top)) > area / 3));
+  });
+}
+
 export function createMarkerLayers(map) {
   const cluster = createPeakClusterGroup().addTo(map);
+  let pending = 0;
+  const recheck = () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => hideCoveredAltitudes(map));
+  };
+  map.on('moveend zoomend layeradd', recheck);
+  cluster.on('animationend', recheck);
   const individual = L.layerGroup();
   const shown = new Set();
   const listeners = [];

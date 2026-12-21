@@ -6,6 +6,7 @@ Ignorés si Playwright ou Chromium ne sont pas installés :
 """
 import datetime
 import json
+import unicodedata
 import re
 import threading
 from http.server import ThreadingHTTPServer
@@ -242,15 +243,13 @@ def test_add_peak_in_active_category(open_page, activity, width, tmp_path):
     [custom] = storage.load_custom_peaks("bob")
     assert custom["activity"] == activity and custom["activity_grade"] == "Test grade"
     assert (custom["lat"], custom["lon"]) == (45.1, 6.3)
-    if width <= 760:
-        page.click("#tab-list")
-    item.locator(".done-check").check()
+    page.check("#peak-panel .pop-done-checkbox")  # fiche du sommet ajouté, encore ouverte
     expect(item).to_have_class(re.compile("is-done"))
     page.reload()
     page.wait_for_selector("#list .peak-item", state="attached")
     expect(page.locator("#list .peak-item")).to_have_count(len(CATALOG))
     page.click(f"#{activity}-view-open")
-    expect(item.locator(".done-check")).to_be_checked()
+    expect(item).to_have_class(re.compile("is-done"))
     page.click("#mountain-view-open")
     expect(page.locator("#list .peak-item").filter(has_text="Pointe Activite")).to_have_count(0)
     for other in {"crampon", "ski", "snowshoe"} - {activity}:
@@ -438,7 +437,6 @@ def test_activity_navigation_without_banner(open_page, width, tmp_path):
     page = open_page("bob")
     page.set_viewport_size({"width": width, "height": 844})
     expect(page.locator("#mountain-view-open")).to_have_attribute("aria-pressed", "true")
-    expect(page.locator("#mountain-view-icon")).to_have_attribute("d", "M2 20 L9 8 L13 14 L16 9 L22 20 Z")
     expect(page.locator(".summit-map-view-header")).to_have_count(0)
     colors = {"crampon": "rgb(198, 106, 22)", "ski": "rgb(8, 127, 163)", "snowshoe": "rgb(91, 95, 199)"}
     for activity in ("crampon", "ski", "snowshoe"):
@@ -531,8 +529,9 @@ def test_ski_and_crampon_map_views(open_page):
     assert page.locator("#ski-map .leaflet-marker-icon svg text").count() > 0
     ski_item = ski_items.first
     ski_name = ski_item.locator(".name").inner_text()
-    ski_item.locator(".done-check").check()
-    expect(page.locator("#list .peak-item").filter(has_text=ski_name).locator(".done-check")).to_be_checked()
+    ski_item.click()
+    page.check("#peak-panel .pop-done-checkbox")
+    expect(page.locator("#list .peak-item").filter(has_text=ski_name)).to_have_class(re.compile("is-done"))
     ski_items.first.click()
     expect(page.locator("#ski-map #peak-panel-body")).to_contain_text("Ouvrir le topo")
     ski_items.filter(has_text="Aiguille de la Grande Sassière").click()
@@ -554,8 +553,9 @@ def test_ski_and_crampon_map_views(open_page):
     crampon_item = page.locator("#crampon-peaks-list .peak-item:not(.is-done)").first
     crampon_name = crampon_item.locator(".name").inner_text()
     crampon_item = crampon_items.filter(has_text=crampon_name)
-    crampon_item.locator(".done-check").check()
-    expect(page.locator("#list .peak-item").filter(has_text=crampon_name).locator(".done-check")).to_be_checked()
+    crampon_item.click()
+    page.check("#peak-panel .pop-done-checkbox")
+    expect(page.locator("#list .peak-item").filter(has_text=crampon_name)).to_have_class(re.compile("is-done"))
     crampon_item.click()
     expect(page.locator("#crampon-map #peak-panel-body")).to_be_visible()
     page.click("#mountain-view-open")
@@ -581,8 +581,9 @@ def test_ski_and_crampon_map_views(open_page):
         if peak_name == "Mont Buet":
             expect(popup).to_contain_text("17,5 km")
     caramantran = snowshoe_items.filter(has_text="Pic de Caramantran")
-    caramantran.locator(".done-check").check()
-    expect(page.locator("#list .peak-item").filter(has_text="Pic de Caramantran").locator(".done-check")).to_be_checked()
+    caramantran.click()
+    page.check("#peak-panel .pop-done-checkbox")
+    expect(page.locator("#list .peak-item").filter(has_text="Pic de Caramantran")).to_have_class(re.compile("is-done"))
     page.click("#mountain-view-open")
     expect(snowshoe_view).to_be_hidden()
     page.click("#ski-view-open")
@@ -791,11 +792,11 @@ def test_personal_panel_headers_without_banner(open_page, width, tmp_path):
         expect(page.locator(f"#{panel}-header")).to_have_css("background-color", "rgba(0, 0, 0, 0)")
         expect(page.locator(f"#{panel}-close")).to_be_visible()
         container = page.locator("#settings-panel" if panel == "settings" else "#mine-view").bounding_box()
-        toolbar = page.locator("#map-toolbar").bounding_box()
-        assert container["y"] == 0
-        if width > 760:
-            header = page.locator(f"#{panel}-header h2").bounding_box()
-            assert header["y"] >= toolbar["y"] + toolbar["height"]
+        if width > 760:  # ordinateur : fenêtre centrée
+            assert abs(container["x"] + container["width"] / 2 - width / 2) < 2
+            assert container["y"] > 0
+        else:
+            assert container["y"] == 0
         page.screenshot(path=str(tmp_path / f"{panel}-{width}.png"))
     page.click("#mine-close" if width <= 760 else "#settings-open")
     if width > 760:
@@ -807,6 +808,7 @@ def test_mine_view_desktop(open_page):
     page = open_page("bob")
     open_peak(page, CATALOG[0]["name"])
     page.check("#peak-panel .pop-done-checkbox")
+    page.click("#peak-panel-close")
     page.click("#mine-open")
     view = page.locator("#mine-view")
     expect(view).to_be_visible()
@@ -817,7 +819,6 @@ def test_mine_view_desktop(open_page):
     fold = view.locator("details[data-key=done]")
     fold.locator("summary").click()
     expect(fold.locator(".mine-peak")).to_have_count(1)
-    page.click("#peak-panel-close")
     fold.locator(".mine-peak").click()
     expect(view).to_be_hidden()
     expect(page.locator("#peak-panel-body h3")).to_contain_text(CATALOG[0]["name"])
@@ -1033,3 +1034,162 @@ def test_offline_download_button(browser, site, monkeypatch):
     page.reload()
     expect(page.locator(".peak-item").first).to_be_visible()
     ctx.close()
+
+
+def test_list_sort_and_todo_filter(open_page):
+    page = open_page("bob")
+    names = lambda: page.locator("#list .peak-item .name").all_inner_texts()
+    page.select_option("#sort", "name")
+    by_name = names()
+    initials = [unicodedata.normalize("NFD", n)[0].casefold() for n in by_name]
+    assert initials == sorted(initials)
+    page.select_option("#sort", "altitude")
+    alt = {p["name"]: p["altitude_m"] for p in CATALOG}
+    heights = [alt[n] for n in names()]
+    assert heights == sorted(heights, reverse=True)
+    # Pas de position : le tri par distance n'est pas proposé.
+    expect(page.locator("#sort option[value=distance]")).to_be_disabled()
+    # « Pas encore faits » : raccourci du statut « À faire » du panneau ⚙.
+    open_peak(page, CATALOG[0]["name"])
+    page.check("#peak-panel .pop-done-checkbox")
+    page.click("#todo-only")
+    expect(page.locator("#todo-only")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#list .peak-item")).to_have_count(len(CATALOG) - 1)
+    expect(page.locator("#status-chips .chip.active")).to_have_text("À faire")
+    page.click("#todo-only")
+    expect(page.locator("#list .peak-item")).to_have_count(len(CATALOG))
+
+
+def test_list_sort_by_distance_once_located(open_page):
+    page = open_page("bob")
+    near = min(CATALOG, key=lambda p: (p["lat"] - 42.7) ** 2 + (p["lon"] - 0.1) ** 2)
+    page.context.grant_permissions(["geolocation"])
+    page.context.set_geolocation({"latitude": near["lat"], "longitude": near["lon"]})
+    page.click(".locate-control a")
+    expect(page.locator("#sort option[value=distance]")).to_be_enabled()
+    page.select_option("#sort", "distance")
+    first = page.locator("#list .peak-item").first
+    expect(first.locator(".name")).to_have_text(near["name"])
+    expect(first).to_contain_text("à 0,0 km")
+
+
+def test_meteoblue_link_uses_peak_coordinates_and_altitude(open_page):
+    page = open_page("bob")
+    peak = CATALOG[0]
+    open_peak(page, peak["name"])
+    link = page.locator("#peak-panel a", has_text="meteoblue")
+    href = link.get_attribute("href")
+    assert href.startswith("https://www.meteoblue.com/fr/meteo/semaine/")
+    assert href.endswith(f"N{abs(peak['lon']):.4f}E{peak['altitude_m']}")
+    assert f"{peak['lat']:.4f}N" in href
+
+
+def test_markers_only_done_is_filled_and_share_image(open_page):
+    page = open_page("bob")
+    open_peak(page, CATALOG[0]["name"])
+    page.click("#peak-panel .pop-wish-btn")
+    expect(page.locator("#peak-panel .pop-wish-btn")).to_have_attribute("aria-pressed", "true")
+    page.wait_for_function("() => document.querySelector('.peak-wish') !== null")
+    assert page.locator(".peak-wish svg path").get_attribute("fill") == "#fff"  # envie : contour
+    page.check("#peak-panel .pop-done-checkbox")
+    page.wait_for_function("() => document.querySelector('.peak-done') !== null")
+    assert page.locator(".peak-done svg path").get_attribute("fill") != "#fff"
+    page.click("#peak-panel-close")
+    page.click("#mine-open")
+    with page.expect_download() as download:
+        page.click("#mine-view .mine-share")
+    assert download.value.suggested_filename.startswith("mes-3000-")
+    path = download.value.path()
+    from PIL import Image
+    with Image.open(path) as image:
+        assert image.size == (1080, 1350)
+
+
+def test_massif_zones_and_france_outline(open_page):
+    page = open_page("bob")
+    expect(page.locator("#map .france-outline")).to_have_count(1)
+    zones = page.locator("#map .massif-zone")
+    expect(zones).to_have_count(2)  # Alpes, Pyrénées en vue d'ensemble
+    alps_count = sum(p["region"] == "Alpes" for p in CATALOG)
+    alps = zones.nth(0).bounding_box()
+    page.mouse.click(alps["x"] + 4, alps["y"] + 4)  # coin du rectangle : pas sous un marqueur
+    # Clic : recadrage sur les Alpes, sous-massifs affichés, seuls les sommets des Alpes restent.
+    expect(page.locator(".massif-zone-label", has_text="Vanoise")).to_be_visible()
+    expect(page.locator("#list .peak-item")).to_have_count(alps_count)
+    page.wait_for_timeout(800)  # fin de l'animation de recadrage
+    # Plus près : plus de rectangles ; dézoomer jusqu'à la vue d'ensemble annule le choix du massif.
+    for _ in range(3):
+        page.locator("#map .leaflet-control-zoom-in").click()
+        page.wait_for_timeout(300)
+    expect(zones).to_have_count(0)
+    expect(page.locator("#map .france-outline")).to_have_count(0)  # de près : plus de contour
+    for _ in range(6):
+        page.locator("#map .leaflet-control-zoom-out").click()
+        page.wait_for_timeout(300)
+    expect(zones).to_have_count(2)
+    expect(page.locator("#map .france-outline")).to_have_count(1)
+    expect(page.locator("#list .peak-item")).to_have_count(len(CATALOG))
+
+
+def test_desktop_settings_and_mine_are_centered_popups_closed_by_outside_click(open_page):
+    page = open_page("bob")
+    for button, panel in (("#settings-open", "#settings-panel"), ("#mine-open", "#mine-view")):
+        page.click(button)
+        expect(page.locator(panel)).to_be_visible()
+        box = page.locator(panel).bounding_box()
+        assert abs(box["x"] + box["width"] / 2 - 640) < 2  # centrée dans 1280 px
+        page.mouse.click(400, 780)  # fond assombri, hors de la fenêtre
+        expect(page.locator(panel)).to_be_hidden()
+    # Escape ferme aussi les paramètres.
+    page.click("#settings-open")
+    page.keyboard.press("Escape")
+    expect(page.locator("#settings-panel")).to_be_hidden()
+
+
+def test_sub_massif_grouping(open_page):
+    page = open_page("bob")
+    groups = page.evaluate("""async () => {
+      const src = document.querySelector('script[type=module]').src.replace(/main\\.js.*$/, 'massif-zones.js');
+      const { subMassifGroups, subMassifName } = await import(src);
+      const peaks = await (await fetch('/mountains.json')).json();
+      const out = {};
+      for (const region of ['Alpes', 'Pyrénées']) {
+        out[region] = Object.fromEntries([...subMassifGroups(peaks.filter(p => p.region === region && !p.custom))]
+          .map(([name, list]) => [name, list.map(p => p.id)]));
+      }
+      out.names = ['Vanoise / Maurienne', 'Queyras (frontière)', 'Écrins sud / Ubaye', 'Cirque de Gavarnie',
+                   'Frontière franco-espagnole'].map(subMassifName);
+      return out;
+    }""")
+    assert groups["names"] == ["Vanoise", "Queyras", "Écrins", "Gavarnie", None]
+    for region in ("Alpes", "Pyrénées"):
+        ids = [i for members in groups[region].values() for i in members]
+        expected = sorted(p["id"] for p in CATALOG if p["region"] == region)
+        assert sorted(ids) == expected  # chaque sommet dans exactement un sous-massif
+    assert {"Vanoise", "Queyras", "Ubaye", "Écrins", "Mercantour"} <= set(groups["Alpes"])
+    assert {"Néouvielle", "Vignemale"} <= set(groups["Pyrénées"])
+
+
+def test_toolbar_activity_icons_are_served(open_page):
+    page = open_page("bob")
+    for name in ("a-pied", "crampons", "ski", "raquettes"):
+        icon = page.locator(f"#map-view-tools .icon-{name}")
+        expect(icon).to_be_visible()
+        mask = icon.evaluate("el => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage")
+        url = re.search(r'url\("([^"]+)"\)', mask).group(1)
+        assert page.request.get(url).ok
+
+
+def test_live_reload_only_when_server_says_so(open_page):
+    page = open_page("bob")
+    navigations = []
+    page.on("framenavigated", lambda frame: navigations.append(frame.url) if frame == page.main_frame else None)
+    # Sans LIVE_RELOAD (production) : une seule vérification, pas de rechargement.
+    page.wait_for_timeout(1500)
+    assert navigations == []
+    # Serveur de développement (LIVE_RELOAD=1) et fichiers modifiés : la page se recharge seule.
+    page.route("**/healthz", lambda route: route.fulfill(json={"ok": True, "version": "autre0000000", "live": True}))
+    page.reload(wait_until="commit")
+    page.wait_for_timeout(2500)
+    assert len(navigations) >= 3  # rechargement manuel, puis automatiques
+    page.unroute("**/healthz")

@@ -4,7 +4,7 @@ import { DIFFS, DIFF_COLORS, REGIONS, STATUSES } from './config.js';
 import { PEAKS, doneSet, passesBaseFilter, peakState, session, state, wishSet } from './store.js';
 import { lazyBackground, peakImageStyle } from './peak-image.js';
 import { flyToVisible, map, markers, syncMarkers } from './map.js';
-import { openPeakPanel, toggleDone } from './panel.js';
+import { openPeakPanel } from './panel.js';
 import { refreshMine } from './mine.js';
 
 // Bouton mobile « liste » : juste l'emoji (📋, ou ✕ quand la liste est ouverte) ; le nombre de
@@ -53,6 +53,10 @@ function setStatus(v) {
   renderList();
 }
 
+// Distance à vol d'oiseau depuis la dernière position GPS, en km.
+const distanceKm = p => state.position.distanceTo([p.lat, p.lon]) / 1000;
+const formatKm = km => (km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)) + ' km';
+
 export function updateDoneCount() {
   const el = document.getElementById('count');
   const visible = PEAKS.filter(passesBaseFilter);
@@ -62,7 +66,7 @@ export function updateDoneCount() {
   el.textContent = session.space === null ? shown : `${shown} · ${doneCount} fait${doneCount > 1 ? 's' : ''} au total`;
 }
 
-export function createPeakItem(p, { activity, onSelect } = {}) {
+export function createPeakItem(p, { activity, onSelect, distance } = {}) {
   const item = document.createElement('div');
   const st = peakState(p);
   item.className = `peak-item state-${st}` + (st === 'done' ? ' is-done' : '');
@@ -73,13 +77,13 @@ export function createPeakItem(p, { activity, onSelect } = {}) {
   const photos = (p.photos || []).length;
   if (photos) extras.push(`${photos} photo${photos > 1 ? 's' : ''}`);
   if (p.gpx) extras.push('GPX');
+  if (distance != null) extras.push(`à ${formatKm(distance)}`);
   const badge = { done: '&#10003;', wish: '&#9733;' }[st];
   item.innerHTML = `
     <div class="peak-thumb">${badge ? `<span class="peak-thumb-badge ${st}">${badge}</span>` : ''}</div>
     <div class="peak-info">
       <div class="row1">
         <span class="name">${escapeHtml(p.name)}</span>
-        <input type="checkbox" class="done-check" ${st === 'done' ? 'checked' : ''} ${session.canEdit ? '' : 'disabled'} title="Marquer comme fait" aria-label="Marquer ${escapeHtml(p.name)} comme fait" />
       </div>
       <div class="meta">
         <span class="alt">${escapeHtml(p.altitude_m)} m</span>
@@ -92,31 +96,47 @@ export function createPeakItem(p, { activity, onSelect } = {}) {
     </div>
   `;
   lazyBackground(item.querySelector('.peak-thumb'), peakImageStyle(p, 64, 64));
-  item.querySelector('.done-check').addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleDone(p);
-  });
   item.addEventListener('click', onSelect || (() => showPeak(p)));
   return item;
 }
 
-export function renderList() {
-  const list = document.getElementById('list');
-  list.innerHTML = '';
-  // En filtre "Tous" : sommets faits d'abord, puis les envies, puis le reste ; altitude
-  // décroissante dans chaque groupe. Avec un filtre de statut, l'altitude seule suffit.
-  const groupByState = state.status === 'Tous';
+function sortedPeaks() {
+  const byDistance = state.sort === 'distance' && state.position;
+  // Tri par défaut, en filtre "Tous" : sommets faits d'abord, puis les envies, puis le reste ;
+  // altitude décroissante dans chaque groupe. Avec un filtre de statut, l'altitude seule suffit.
+  const groupByState = state.sort === 'default' && state.status === 'Tous';
   const rank = p => (doneSet.has(p.id) ? 2 : wishSet.has(p.id) ? 1 : 0);
-  const filtered = PEAKS.filter(passesBaseFilter).sort((a, b) => {
+  return PEAKS.filter(passesBaseFilter).sort((a, b) => {
+    if (byDistance) return distanceKm(a) - distanceKm(b);
+    if (state.sort === 'name') return a.name.localeCompare(b.name, 'fr');
     if (groupByState && rank(a) !== rank(b)) return rank(b) - rank(a);
     return b.altitude_m - a.altitude_m;
   });
-  updateDoneCount();
+}
 
+let lastOrder = '';
+export function renderList() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const filtered = sortedPeaks();
+  lastOrder = filtered.map(p => p.id).join();
+  updateDoneCount();
+  const byDistance = state.sort === 'distance' && state.position;
   filtered.forEach(p => {
-    list.appendChild(createPeakItem(p));
+    list.appendChild(createPeakItem(p, { distance: byDistance ? distanceKm(p) : null }));
   });
   refreshMine();
+}
+
+// Nouvelle position GPS (localisation active) : le tri par distance devient possible. La liste
+// n'est redessinée que si l'ordre change, pas à chaque point GPS (environ toutes les 10 s).
+function onPosition(latlng) {
+  const first = !state.position;
+  state.position = latlng;
+  const option = document.querySelector('#sort option[value=distance]');
+  option.disabled = false;
+  option.textContent = 'Par distance';
+  if (state.sort === 'distance' && (first || sortedPeaks().map(p => p.id).join() !== lastOrder)) renderList();
 }
 
 // Centre la carte sur un sommet et ouvre sa fiche (depuis la liste ou Mes 3000).
@@ -133,6 +153,9 @@ export function renderChipsAll() {
   renderChips('region-chips', REGIONS, v => state.regions.has(v), v => v, null, toggleRegion);
   renderChips('diff-chips', DIFFS, v => state.difficulties.has(v), v => v, v => DIFF_COLORS[v], toggleDifficulty);
   renderChips('status-chips', STATUSES, v => state.status === v, v => v, null, setStatus);
+  const todoOnly = document.getElementById('todo-only');
+  todoOnly.classList.toggle('active', state.status === 'À faire');
+  todoOnly.setAttribute('aria-pressed', String(state.status === 'À faire'));
 }
 
 export function initSidebar() {
@@ -141,4 +164,13 @@ export function initSidebar() {
     syncMarkers();
     renderList();
   });
+  document.getElementById('sort').addEventListener('change', e => {
+    state.sort = e.target.value;
+    renderList();
+  });
+  // Raccourci du filtre de statut « À faire » (panneau ⚙), les deux restent synchronisés.
+  document.getElementById('todo-only').addEventListener('click', () => {
+    setStatus(state.status === 'À faire' ? 'Tous' : 'À faire');
+  });
+  map.on('locationfound', e => onPosition(e.latlng));
 }

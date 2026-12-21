@@ -380,7 +380,9 @@ class Handler(BaseHTTPRequestHandler):
     def r_healthz(self):
         # version : empreinte des fichiers du site, comparée par les pages ouvertes
         # (js/update-check.js) pour proposer de recharger après une mise à jour.
-        self._json(200, {"ok": True, "version": files.asset_version()})
+        # LIVE_RELOAD=1 (développement en local) : les pages se rechargent seules à chaque modif.
+        live = {"live": True} if os.environ.get("LIVE_RELOAD") else {}
+        self._json(200, {"ok": True, "version": files.asset_version(), **live})
 
     def r_login_page(self):
         if self.principal:

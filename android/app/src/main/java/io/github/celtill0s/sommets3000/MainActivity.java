@@ -394,6 +394,34 @@ public class MainActivity extends Activity {
             }
         }
 
+        /**
+         * Partage une image générée par la page (progression « Mes 3000 ») : enregistrée dans
+         * Images/Altus (la vue web n'a pas l'API de partage du navigateur, et sans fichier il n'y
+         * a rien à joindre), puis menu de partage d'Android.
+         */
+        @JavascriptInterface
+        public boolean shareImage(String filename, String base64) {
+            try {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, filename.replaceAll("[\\\\/:*?\"<>|]", "_"));
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Altus");
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return false;
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    out.write(Base64.decode(base64, Base64.DEFAULT));
+                }
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         /** Appelé par la surveillance injectée (OVERLAY_WATCHER_JS). */
         @JavascriptInterface
         public void setExitButtonVisible(boolean visible) {

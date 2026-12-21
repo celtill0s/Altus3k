@@ -1,4 +1,5 @@
 // Traces GPX : parsing, statistiques, profil altimétrique, import/export.
+import { lineIcon } from './icons.js';
 import { escapeHtml } from './util.js';
 import { PEAKS, session } from './store.js';
 import { apiDelete, apiUpload, peakApiBase } from './api.js';
@@ -316,14 +317,14 @@ export function gpxRowHtml(p) {
   const hasAny = !!p.gpx || gpxPolylines.has(p.id);
   let body = '';
   if (hasAny) {
-    body += `<div class="gpx-status">🧭 Trace affichée sur la carte (calque « Traces GPX »), enregistrée sur le serveur.</div>`;
+    body += `<div class="gpx-status">${lineIcon('route')} Trace affichée sur la carte (calque « Traces GPX »), enregistrée sur le serveur.</div>`;
     body += `<button type="button" class="gpx-btn gpx-detail-toggle">📈 Détail GPX</button>`;
     body += `<button type="button" class="gpx-btn gpx-download">⬇ Télécharger</button>`;
     body += `<button type="button" class="gpx-btn gpx-replace">Remplacer</button>`;
     body += `<button type="button" class="gpx-btn danger gpx-delete">Supprimer</button>`;
     body += `<div class="gpx-detail-body"></div>`;
   } else {
-    body += `<button type="button" class="gpx-btn gpx-import">🧭 Importer un GPX</button>`;
+    body += `<button type="button" class="gpx-btn gpx-import">${lineIcon('route')} Importer un GPX</button>`;
   }
   body += `<input type="file" class="gpx-file-input" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden />`;
   body += `<div class="gpx-status gpx-import-status"></div>`;

@@ -24,6 +24,7 @@
   line-height: 1;
 }
 .peak-icon-wish { background: #d98c1e; } /* même forme que la coche, en ambre */
+.peak-icon-alt.covered { visibility: hidden; }
 .peak-icon-alt {
   position: absolute;
   bottom: 0;
@@ -198,3 +199,24 @@
   :root:not([data-theme="light"]) .leaflet-control-attribution a { color: var(--accent); }
   :root:not([data-theme="light"]) .leaflet-tile-pane { filter: brightness(.8) contrast(1.05); }
 }
+/* Icônes d'activité dessinées en image (static/img/icons/) : utilisées comme masque, la couleur
+   reste celle du texte du bouton (vert, ou blanc sur la vue active). */
+.tool-icon {
+  display: inline-block; flex: none; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat;
+}
+#map-view-tools .tool-icon { width: 20px; height: 20px; }
+.icon-a-pied { -webkit-mask-image: url('../img/icons/a-pied.png'); mask-image: url('../img/icons/a-pied.png'); }
+.icon-ski { -webkit-mask-image: url('../img/icons/ski.png'); mask-image: url('../img/icons/ski.png'); }
+#map-view-tools .tool-icon.icon-raquettes { width: 26px; height: 26px; margin: -3px; } /* raquette étroite : un peu plus grande */
+.icon-raquettes { -webkit-mask-image: url('../img/icons/raquettes.png'); mask-image: url('../img/icons/raquettes.png'); }
+.icon-crampons { -webkit-mask-image: url('../img/icons/crampons.png'); mask-image: url('../img/icons/crampons.png'); }
+/* Zones cliquables Alpes / Pyrénées puis sous-massifs (js/massif-zones.js). */
+.massif-zone { stroke: #1b3a2c; stroke-opacity: .55; fill: #2c5f4a; fill-opacity: .12; cursor: pointer; transition: fill-opacity .15s; }
+.massif-zone:hover { fill-opacity: .2; stroke-opacity: .9; }
+.leaflet-tooltip.massif-zone-label {
+  background: rgba(255, 255, 255, .88); border: 1px solid rgba(27, 58, 44, .25); border-radius: 8px;
+  color: #1b3a2c; font-weight: 700; font-size: 12.5px; padding: 2px 8px; box-shadow: none; pointer-events: none;
+}
+.leaflet-tooltip.massif-zone-label::before { display: none; }
+.france-outline { stroke: #1b3a2c; stroke-opacity: .75; }

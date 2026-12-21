@@ -26,11 +26,15 @@ export const state = {
   regions: new Set(REGIONS),
   difficulties: new Set(DIFFS),
   status: 'Tous',
-  query: ''
+  query: '',
+  sort: 'default', // ordre de la liste : default (faits, envies, reste), altitude, name, distance
+  position: null,  // dernière position GPS (L.LatLng) quand la localisation est active, pour le tri
+  focus: null      // ids des sommets du massif choisi d'un clic sur sa zone (js/massif-zones.js)
 };
 
 export function passesBaseFilter(p) {
   if (!state.regions.has(p.region)) return false;
+  if (state.focus && !state.focus.has(p.id)) return false;
   if (!state.difficulties.has(p.difficulty)) return false;
   if (state.status === 'Fait' && !doneSet.has(p.id)) return false;
   if (state.status === 'À faire' && doneSet.has(p.id)) return false;
