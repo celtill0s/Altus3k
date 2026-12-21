@@ -580,7 +580,7 @@ def test_ski_and_crampon_map_views(open_page):
         expect(popup).to_contain_text(peak_name)
         expect(popup.locator(".pop-activity-link")).to_have_attribute("href", source_url)
         if peak_name == "Mont Buet":
-            expect(popup).to_contain_text("17,5 km")
+            expect(popup).to_contain_text("1770 m de dénivelé")
     caramantran = snowshoe_items.filter(has_text="Pic de Caramantran")
     caramantran.click()
     page.check("#peak-panel .pop-done-checkbox")

@@ -8,13 +8,13 @@
     "massif": "Vanoise / Tarentaise (frontière)",
     "region": "Alpes",
     "difficulty": "T4",
-    "notes": "Un des 3000 les plus hauts d'Europe accessible sans matériel d'alpinisme : rester sur l'arête rocheuse W, qui longe le glacier sans y entrer. Pente sommitale parfois verglacée, surtout à partir de mi-septembre.",
+    "notes": "Un des 3000 les plus hauts d'Europe accessible sans matériel d'alpinisme : rester sur l'arête rocheuse W, qui longe le glacier sans y entrer. Pente sommitale parfois verglacée après pluie ou neige, même en août, et surtout à partir de mi-septembre.",
     "source": "camptocamp.org",
     "source_url": "https://www.camptocamp.org/routes/54599",
     "crampon": {
-      "grade": "F à PD",
+      "grade": "F",
       "confirmed": true,
-      "season": "Fin octobre – novembre",
+      "season": "Printemps, et fin de saison (octobre – novembre)",
       "note": "Selon conditions ; forum camptocamp : crampons+piolet obligatoires en fin de saison, pentes gelées même sans neige fraîche."
     },
     "image": {
@@ -123,7 +123,7 @@
     "altitude_m": 3228,
     "lat": 45.0639,
     "lon": 6.4341,
-    "massif": "Vanoise / Maurienne",
+    "massif": "Cerces / Maurienne",
     "region": "Alpes",
     "difficulty": "T4",
     "notes": "Depuis Valloire, quelques passages plus raides/exposés en fin de course, pas d'escalade encordée ni glacier. Névés jusqu'à mi-juillet.",
@@ -154,10 +154,10 @@
     "altitude_m": 3208,
     "lat": 44.6904,
     "lon": 6.9962,
-    "massif": "Chambeyron / Queyras-Ubaye (frontière)",
+    "massif": "Queyras (frontière)",
     "region": "Alpes",
     "difficulty": "T4",
-    "notes": "Montée raide, arrivée vertigineuse mais sans passage d'escalade encordée.",
+    "notes": "Montée raide, arrivée vertigineuse mais sans passage d'escalade encordée. Corde parfois conseillée aux personnes peu à l'aise sur les pentes raides, non indispensable.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Le-Pain-de-Sucre-du-Queyras-3208m-par-l-arete-sud-ouest",
     "image": {
@@ -167,16 +167,16 @@
       "source": "https://commons.wikimedia.org/wiki/File:PainDeSucreQueyras.JPG"
     },
     "ski": {
-      "grade": "Ski 2.3–4.1",
-      "route": "Tour et sommet",
-      "note": "2.3 pour le tour ; le sommet à ski est en 4.1, exposé (à pied : F, piolet et crampons).",
+      "grade": "Ski 4.1",
+      "route": "Sommet",
+      "note": "Sommet à ski en 4.1, exposé ; le tour (2.3) ne monte pas au sommet. Piolet et crampons.",
       "url": "https://www.alpes-sud.net/ski/pain-de-sucre.php"
     },
     "crampon": {
-      "grade": "F",
-      "confirmed": true,
+      "grade": "F (estimé)",
+      "confirmed": false,
       "season": "Printemps – début d'été, selon l'enneigement",
-      "note": "Face W depuis le refuge Agnel, F à pied ; arête sommitale exposée."
+      "note": "Face W depuis le refuge Agnel ; arête sommitale exposée. Aucune cotation alpine publiée pour la voie à pied."
     }
   },
   {
@@ -185,7 +185,7 @@
     "altitude_m": 3178,
     "lat": 45.1141,
     "lon": 6.5638,
-    "massif": "Vanoise / Briançonnais",
+    "massif": "Cerces / Briançonnais",
     "region": "Alpes",
     "difficulty": "T2",
     "notes": "Itinéraire classique depuis Valfréjus ou Névache, belvédère facile.",
@@ -256,8 +256,8 @@
     "snowshoe": {
       "grade": "Très exigeant",
       "route": "Chaillol 1600 · col de la Pisse · sommet",
-      "note": "Environ 20 km · +1520 m. Longue sortie hivernale; plaques à vent et barres rocheuses sous le col. Crampons utiles si neige dure.",
-      "url": "https://entrepotes.org/sortie/59350"
+      "note": "Versant S par le col de la Pisse (2354 m) : pentes soutenues jusqu'au col, longue traversée jusqu'au col de Riou Beyrou puis ressauts finaux. Environ 1600 m de dénivelé.",
+      "url": "https://www.camptocamp.org/routes/45892"
     }
   },
   {
@@ -294,7 +294,7 @@
     "massif": "Ubaye",
     "region": "Alpes",
     "difficulty": "T3",
-    "notes": "Cirque du Lac des Neuf Couleurs, possibilité de coucher en refuge.",
+    "notes": "Cirque du Lac des Neuf Couleurs, possibilité de coucher en refuge. Névés possibles début juillet sous le col de la Gypière.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Tete-de-la-Frema-3151m-par-le-col-de-la-Gypiere-retour-par-le-pas-de-la",
     "image": {
@@ -385,7 +385,7 @@
     "altitude_m": 3121,
     "lat": 44.6568,
     "lon": 6.9071,
-    "massif": "Écrins sud / Queyras (Ceillac)",
+    "massif": "Queyras (Ceillac)",
     "region": "Alpes",
     "difficulty": "T3",
     "notes": "Depuis le parking des Claux (Ceillac), sentier bien tracé sans passage vertigineux ni technique, mais course longue (~7h30 A/R) demandant une bonne condition physique.",
@@ -423,7 +423,7 @@
     "altitude_m": 3098,
     "lat": 45.0656,
     "lon": 6.4889,
-    "massif": "Vanoise / Briançonnais",
+    "massif": "Cerces / Briançonnais",
     "region": "Alpes",
     "difficulty": "T3",
     "notes": "Depuis les lacs du Grand Ban, Névache. Ressaut en face N et névé final : piolet et crampons s'il reste de la neige ou de la glace. À faire de début août à mi-septembre, par temps sec.",
@@ -433,7 +433,7 @@
       "grade": "F (estimé)",
       "confirmed": false,
       "season": "Avant août / parfois après mi-septembre",
-      "note": "Hors de la fenêtre \"à sec\" (août à mi-sept.), \"petite course de neige\" — piolet/crampons facilitent sans être strictement obligatoires."
+      "note": "Hors de la fenêtre \"à sec\" (août à mi-sept.), \"petite course de neige\" — piolet/crampons facilitent sans être strictement obligatoires. Camptocamp : « orienté plein N, il peut demander l'utilisation des crampons suivant les conditions »."
     },
     "image": {
       "url": "img/peaks/pointe-des-cerces.jpg",
@@ -442,7 +442,7 @@
       "source": "https://commons.wikimedia.org/wiki/File:Pointes_des_Cerces.JPG"
     },
     "ski": {
-      "grade": "Ski 3.3–4.2",
+      "grade": "Ski 3.3–4.1",
       "route": "Versants N / S",
       "note": "Courses de ski-alpinisme ; la pente finale peut demander les crampons.",
       "url": "https://skitour.fr/sommets/180"
@@ -473,10 +473,16 @@
       "url": "https://www.camptocamp.org/routes/45964"
     },
     "snowshoe": {
-      "grade": "Très exigeant",
+      "grade": "R4",
       "route": "Vallon de Bérard depuis Le Buet",
-      "note": "17,5 km · +1900 m · environ 11 h. Zones avalancheuses au-dessus du refuge; DVA et maîtrise du manteau neigeux indispensables. Crampons indiqués pour certains dévers.",
-      "url": "https://bichettevoyage.com/le-mont-buet-raquettes/"
+      "note": "Versant SE, voie normale hivernale : environ 1770 m de dénivelé. Zones avalancheuses au-dessus du refuge ; DVA et maîtrise du manteau neigeux indispensables. Crampons pour certains dévers.",
+      "url": "https://www.camptocamp.org/routes/45964"
+    },
+    "crampon": {
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Début d'été",
+      "note": "Névés à traverser sous le col de Salenton : crampons si neige très dure (camptocamp). Corniches au sommet."
     }
   },
   {
@@ -488,7 +494,7 @@
     "massif": "Vanoise",
     "region": "Alpes",
     "difficulty": "T2",
-    "notes": "Ascension courte depuis le Pont de la Neige (Iseran). Névé raide, parfois dur, sous le col des Fours jusqu'à début ou mi-août certaines années.",
+    "notes": "Ascension courte depuis le Pont de la Neige (Iseran). Névé raide, parfois dur, sous le col des Fours jusqu'à début ou mi-août certaines années : sans crampons, attendre la mi-août.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Pointe-des-Fours-3072m-par-le-Pont-de-la-Neige",
     "ski": {
@@ -502,6 +508,12 @@
       "author": "Nouill",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Lac_du_Grand_Fond_3.jpg"
+    },
+    "crampon": {
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Début d'été – mi-août, tant que le névé sous le col des Fours tient",
+      "note": "Névé raide sous le col des Fours : crampons « si la trace n'est pas marquée » (camptocamp)."
     }
   },
   {
@@ -534,7 +546,7 @@
     "difficulty": "T2",
     "notes": "Point culminant des Alpes-de-Haute-Provence, longue rando depuis Allos.",
     "source": "altituderando.com",
-    "source_url": "https://www.altituderando.com/Mont-Pelat-3051m-en-boucle-par",
+    "source_url": "https://www.altituderando.com/Mont-Pelat-3051m-en-boucle-par-Allos-Village",
     "image": {
       "url": "img/peaks/mont-pelat.jpg",
       "author": "kallerna",
@@ -542,7 +554,7 @@
       "source": "https://commons.wikimedia.org/wiki/File:Mont_Pelat_%2B_Lake_Allos_tour_38.jpg"
     },
     "ski": {
-      "grade": "Ski 3.2–4.2",
+      "grade": "Ski 3.1–4.2",
       "route": "Voie normale / couloir NE",
       "note": "La voie normale est une course de printemps ; le couloir est raide.",
       "url": "https://skitour.fr/sommets/1687"
@@ -557,7 +569,7 @@
     "massif": "Mercantour (frontière)",
     "region": "Alpes",
     "difficulty": "T3",
-    "notes": "Sommet le plus méridional des Alpes à plus de 3000m, exactement sur la frontière franco-italienne. Depuis Pont du Countet (Belvédère) par le Refuge de Nice et les lacs du Mont Clapier ; aucun passage d'escalade, de via ferrata ni de glacier, mais éboulis instables et cairns peu fiables sur la fin, bon sens de l'orientation requis. Deux passages délicats et chutes de pierres : casque conseillé.",
+    "notes": "Sommet le plus méridional des Alpes à plus de 3000m, exactement sur la frontière franco-italienne. Depuis Pont du Countet (Belvédère) par le Refuge de Nice et les lacs du Mont Clapier ; aucun passage d'escalade, de via ferrata ni de glacier, mais éboulis instables et cairns peu fiables sur la fin, bon sens de l'orientation requis. Deux passages délicats et chutes de pierres : casque conseillé. Corde parfois conseillée aux personnes peu à l'aise, non indispensable.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Mont-Clapier-3045m",
     "image": {
@@ -569,7 +581,7 @@
     "ski": {
       "grade": "Ski 3.1–4.2",
       "route": "Voie normale SW",
-      "note": "Course du Mercantour, longue et isolée.",
+      "note": "Course du Mercantour, longue et isolée. Le couloir NO (4.2) descend le glacier du Clapier, sans matériel glacier.",
       "url": "https://skitour.fr/sommets/896"
     }
   },
@@ -579,7 +591,7 @@
     "altitude_m": 3038,
     "lat": 44.5947,
     "lon": 6.782,
-    "massif": "Écrins sud / Ubaye",
+    "massif": "Queyras / Ubaye",
     "region": "Alpes",
     "difficulty": "T3",
     "notes": "Itinéraire de crête avec lacs, vallon des Houerts. Névés jusqu'à mi-juillet.",
@@ -626,7 +638,7 @@
     "massif": "Mercantour (frontière)",
     "region": "Alpes",
     "difficulty": "T4",
-    "notes": "Boucle de 2 jours depuis le refuge de Rabuons, engagée par la longueur ; passage délicat de roches aériennes vers le pas de Rabuons, mains nécessaires. Névés durs jusqu'à fin juin.",
+    "notes": "Boucle de 2 jours depuis le refuge de Rabuons, engagée par la longueur ; passage délicat de roches aériennes vers le pas de Rabuons, mains nécessaires. Névés durs jusqu'à fin juin. Pas d'escalade facile (I) et exposé sur environ 2 m sous le sommet. À la descente, le chemin de l'Énergie est en partie effondré : passer par le lac du Fer.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Mont-Tenibre-3031m-par-le-refuge-de-Rabuons",
     "image": {
@@ -637,8 +649,8 @@
     },
     "ski": {
       "grade": "Ski 3.3–4.1",
-      "route": "Versants SW / tour",
-      "note": "Course alpine exigeante et longue ; conditions stables indispensables.",
+      "route": "Versant SW / traversée Vens – Saint-Étienne",
+      "note": "Course alpine exigeante et longue ; conditions stables indispensables. Le tour depuis Pontebernardo, qui demande une corde, n'est pas retenu.",
       "url": "https://skitour.fr/sommets/1161"
     }
   },
@@ -668,7 +680,7 @@
     },
     "snowshoe": {
       "grade": "Soutenu · encadré",
-      "route": "Refuge de la Blanche · crête frontalière",
+      "route": "Refuge de la Blanche · sommet · vallon de la Blanche",
       "note": "Environ 6 h 30 · +550 m / -1000 m. Séjour raquettes de niveau 4 avec accompagnateur; DVA, pelle et sonde prévus.",
       "url": "https://reservation.lequeyras.com/au-coeur-des-3000-du-queyras-5-jours-de-raquettes.html"
     }
@@ -714,7 +726,7 @@
       "grade": "F (estimé)",
       "confirmed": false,
       "season": "Fin mai",
-      "note": "Névés dès 2325 m signalés fin mai ; \"aucune difficulté technique\" en l'absence de neige le reste de l'année."
+      "note": "Névés dès 2325 m signalés fin mai ; \"aucune difficulté technique\" en l'absence de neige le reste de l'année. Un commentaire altituderando déconseille fortement la sortie par neige très glissante."
     },
     "image": {
       "url": "img/peaks/pointe-de-l-observatoire.jpg",
@@ -758,6 +770,12 @@
       "route": "Par le col d'Estaragne",
       "note": "Course de printemps en terrain de haute montagne.",
       "url": "https://www.camptocamp.org/routes/349799"
+    },
+    "crampon": {
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Début de saison",
+      "note": "« Crampons / piolet en début de saison » (camptocamp, boucle par l'Estaragne). Passage très délicat et exposé si humide ; le gendarme, où une corde serait utile, s'évite."
     }
   },
   {
@@ -772,12 +790,6 @@
     "notes": "Satellite du Vignemale côté Gavarnie. Névés jusqu'à mi-juillet.",
     "source": "le-bouquetin-boiteux.fr",
     "source_url": "https://www.le-bouquetin-boiteux.fr/2018/10/topo-pic-milieu-grand-pic-tapou-barrage-ossoue-aller-retour.html",
-    "crampon": {
-      "grade": "F (estimé)",
-      "confirmed": false,
-      "season": "Jusqu'à mi-juillet",
-      "note": "Pentes finales larges et faciles en ascension directe. La traversée intégrale des crêtes depuis le Petit Vignemale (AD-) n'est pas retenue ; du col, le Pic du Milieu se fait sans difficulté."
-    },
     "image": {
       "url": "img/peaks/grand-pic-de-tapou.jpg",
       "author": "Llardana",
@@ -800,7 +812,7 @@
     "massif": "Gavarnie (frontière)",
     "region": "Pyrénées",
     "difficulty": "T3",
-    "notes": "L'un des 3000 pyrénéens les plus accessibles, passe par la Brèche de Roland. Névés jusqu'à mi-juillet.",
+    "notes": "L'un des 3000 pyrénéens les plus accessibles, passe par la Brèche de Roland. Névés jusqu'à mi-juillet. En août 2026, le chemin au pied de la falaise après la Brèche était fermé (chutes de blocs) : se renseigner.",
     "source": "altituderando.com",
     "source_url": "https://www.altituderando.com/Le-Pic-du-Taillon-3144m",
     "image": {
@@ -812,7 +824,7 @@
     "ski": {
       "grade": "Ski 2.3",
       "route": "Espécières · Sarradets · brèche de Roland · combe W",
-      "note": "Pas de matériel particulier selon le topo ; l'itinéraire glaciaire par les Gabiétous n'est pas retenu.",
+      "note": "Pas de matériel particulier selon le topo ; l'itinéraire glaciaire par les Gabiétous n'est pas retenu. Traverse le reliquat du glacier du Taillon, sans matériel.",
       "url": "https://skitour.fr/topos/1399"
     },
     "crampon": {
@@ -842,8 +854,8 @@
     },
     "ski": {
       "grade": "Ski 3.3",
-      "route": "Refuge du Pinet / Riufred",
-      "note": "Itinéraire pyrénéen long ; final de crête potentiellement à pied.",
+      "route": "Voie normale ariégeoise : L'Artigue · refuge du Pinet · étang du Montcalm",
+      "note": "Itinéraire pyrénéen long ; final de crête potentiellement à pied. Topo : piolet, crampons, couteaux.",
       "url": "https://skitour.fr/topos/2465"
     },
     "crampon": {
@@ -887,14 +899,14 @@
     "massif": "Néouvielle",
     "region": "Pyrénées",
     "difficulty": "T4",
-    "notes": "Réserve naturelle du Néouvielle ; cheminée facile à l'arrivée, avec les mains. Névé raide sur l'ancien glacier en juin et juillet, crampons et piolet alors indispensables : partir à partir de fin juillet ou en août, quand il a fondu.",
+    "notes": "Réserve naturelle du Néouvielle ; cheminée facile à l'arrivée, avec les mains. Névé raide sur l'ancien glacier : sans crampons seulement s'il a complètement fondu, souvent pas avant mi-août et certaines années jamais. Se renseigner, sinon renoncer.",
     "source": "topopyrenees.com",
     "source_url": "https://www.topopyrenees.com/randonnee-pic-neouvielle-3091m/",
     "crampon": {
-      "grade": "F",
-      "confirmed": true,
-      "season": "Juin – juillet",
-      "note": "Névé consolidé jusqu'à juillet, progression facile aux crampons ; grade F confirmé pour la section finale (topo)."
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Juin – mi-août, selon la fonte du névé",
+      "note": "Névé consolidé jusqu'à juillet, progression facile aux crampons (« Piolet/crampons pour le sommet », camptocamp) ; aucun grade alpin publié. Le névé disparaît certaines années en été."
     },
     "image": {
       "url": "img/peaks/pic-de-neouvielle.jpg",
@@ -923,10 +935,10 @@
     "lon": 0.0239,
     "massif": "Cirque de Gavarnie",
     "region": "Pyrénées",
-    "difficulty": "T4",
-    "notes": "Sommet lui-même sans corde ni piolet nécessaire, MAIS l'accès classique au refuge de Tuquerouye passe par un couloir raide (40-45°) souvent enneigé/glacé, typiquement engagé (crampons/piolet) tant qu'il n'est pas totalement déneigé — se renseigner sur une variante d'accès et les conditions avant de partir.",
-    "source": "topopyrenees.com",
-    "source_url": "https://www.topopyrenees.com/les-astazous-3071m-en-boucle-par-tuquerouye/",
+    "difficulty": "T3",
+    "notes": "Par le versant espagnol : depuis la Pineta, balcon de la Pineta, lac Gelé du Marboré et col Swan, puis l'arête W cairnée ; T3, sans glacier, environ 1800 m de dénivelé. La boucle classique côté français par le couloir de Tuquerouye n'est pas retenue : couloir raide souvent enneigé, avec une corde fixe posée en août 2025.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/455002",
     "image": {
       "url": "img/peaks/grand-astazou.jpg",
       "author": "Tigerente",
@@ -994,6 +1006,12 @@
       "route": "Refuge de la Glère · lacs de Maniportet",
       "note": "Long itinéraire de printemps ; neige stabilisée indispensable.",
       "url": "https://www.camptocamp.org/routes/47407"
+    },
+    "crampon": {
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Printemps – début d'été",
+      "note": "Crampons et piolet si neige dure sur quelques passages raides (camptocamp, itinéraire par le refuge Packe, différent de celui de la fiche)."
     }
   },
   {
@@ -1092,14 +1110,20 @@
     "crampon": {
       "grade": "F à PD- (estimé)",
       "confirmed": false,
-      "season": "Fin d'été / tout début automne uniquement",
-      "note": "⚠️ Printemps (avril-mai) explicitement déconseillé par les topos : risque d'avalanche important, pas une simple question de crampons."
+      "season": "Début d'été, tant que des névés subsistent après la Hourquette d'Ossoue",
+      "note": "⚠️ Printemps : itinéraire très exposé aux avalanches entre 2000 et 2200 m (camptocamp), pas une simple question de crampons."
     },
     "image": {
       "url": "img/peaks/petit-vignemale.jpg",
       "author": "Acer11",
       "license": "CC BY-SA 3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Bayssellance_Vignemale.JPG"
+    },
+    "ski": {
+      "grade": "Ski 3.3",
+      "route": "Ossoue · Bayssellance · hourquette d'Ossoue · pente NE",
+      "note": "Hors du glacier d'Ossoue ; course alpine AD.",
+      "url": "https://www.camptocamp.org/routes/49667"
     }
   },
   {
@@ -1182,6 +1206,12 @@
       "author": "Ytterbium",
       "license": "CC BY-SA 3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Bric_Froid.jpg"
+    },
+    "ski": {
+      "grade": "Ski 4.1",
+      "route": "Face S",
+      "note": "Crampons utiles ; course AD+.",
+      "url": "https://www.camptocamp.org/routes/46420"
     }
   },
   {
@@ -1193,9 +1223,21 @@
     "massif": "Écrins",
     "region": "Alpes",
     "difficulty": "T3",
-    "notes": "Depuis la cabane de l'Alp (Freissinières), arête SE raide, sans équipement.",
+    "notes": "Depuis la cabane de l'Alp (Freissinières), arête SE raide, sans équipement. Névés possibles début juillet.",
     "source": "camptocamp.org",
-    "source_url": "https://www.camptocamp.org/routes/286266"
+    "source_url": "https://www.camptocamp.org/routes/286266",
+    "ski": {
+      "grade": "Ski 3.2",
+      "route": "Face E depuis Le Ponteil",
+      "note": "Pas de matériel technique.",
+      "url": "https://skitour.fr/topos/1019"
+    },
+    "snowshoe": {
+      "grade": "R4",
+      "route": "Vallon de Tramouillon depuis Le Ponteil",
+      "note": "Environ 1700 m de dénivelé ; face terminale d'environ 35° sur 400 m : partir tôt.",
+      "url": "https://www.camptocamp.org/routes/45495"
+    }
   },
   {
     "id": "le-cimet",
@@ -1214,6 +1256,12 @@
       "author": "Filoucelli (recadrage : Ludwig Sebastian Micheler)",
       "license": "CC BY-SA 3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Chapeau_de_Gendarme,_Cimet_and_Massif_du_Parpaillon_from_Mont_Pelat_(cropped).jpg"
+    },
+    "ski": {
+      "grade": "Ski 2.2–3.3",
+      "route": "Grande Cayolle et arête S / versant N depuis Bayasse",
+      "note": "Pas de matériel glacier. Versant N depuis Bayasse en 3.3 (skitour).",
+      "url": "https://www.camptocamp.org/routes/121255"
     }
   },
   {
@@ -1225,7 +1273,7 @@
     "massif": "Queyras (Ceillac / Saint-Véran)",
     "region": "Alpes",
     "difficulty": "T2",
-    "notes": "Depuis Ceillac : montée par les sentes du vallon NW, retour par le sentier normal balisé jaune. Une partie du sommet s'est écroulée en 2016 et la mairie de Ceillac déconseillait alors le sommet : se renseigner avant de partir.",
+    "notes": "Depuis Ceillac : montée par les sentes du vallon NW, retour par le sentier normal balisé jaune. Une partie du sommet s'est écroulée en 2016 et des éboulements récents ont eu lieu des deux côtés du sommet : prudence, se renseigner avant de partir.",
     "source": "camptocamp.org",
     "source_url": "https://www.camptocamp.org/routes/1136811",
     "image": {
@@ -1233,6 +1281,12 @@
       "author": "ThomasInTheSky",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Pointe_de_la_Saume_depuis_le_Sentier_des_Balcons.jpeg"
+    },
+    "ski": {
+      "grade": "Ski 2.2",
+      "route": "Combe NW depuis Ceillac",
+      "note": "Pas de matériel particulier.",
+      "url": "https://skitour.fr/topos/40"
     }
   },
   {
@@ -1252,6 +1306,12 @@
       "author": "Nouill",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Pic_Turbat_3.jpg"
+    },
+    "ski": {
+      "grade": "Ski 3.1",
+      "route": "Versant SW depuis Villar-Loubière",
+      "note": "Portage d'environ 500 m ; crampons et piolet pour la sécurité.",
+      "url": "https://skitour.fr/topos/2700"
     }
   },
   {
@@ -1271,6 +1331,18 @@
       "author": "Rémih",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Aiguille_de_l%27%C3%89paisseur_@_Les_Tufs.jpg"
+    },
+    "ski": {
+      "grade": "Ski 2.2",
+      "route": "Versant SE · combe des Aiguilles depuis Bonnenuit",
+      "note": "Couteaux selon la neige.",
+      "url": "https://skitour.fr/topos/168"
+    },
+    "snowshoe": {
+      "grade": "R3",
+      "route": "Versant SE depuis Bonnenuit par le refuge des Aiguilles d'Arves",
+      "note": "Environ 1560 m, en 1 ou 2 jours. Passage exposé (« Mauvais Pas ») si peu enneigé.",
+      "url": "https://www.camptocamp.org/routes/46008"
     }
   },
   {
@@ -1290,6 +1362,18 @@
       "author": "Nouill",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:P%C3%A9laou_Blanc_2.jpg"
+    },
+    "crampon": {
+      "grade": "F (estimé)",
+      "confirmed": false,
+      "season": "Début d'été – mi-août, tant que le névé sous le col des Fours tient",
+      "note": "Névé raide sous le col des Fours : crampons « si la trace n'est pas marquée » (camptocamp)."
+    },
+    "ski": {
+      "grade": "Ski 3.1",
+      "route": "Tour en colimaçon depuis Val d'Isère (Le Châtelard)",
+      "note": "Pas de matériel particulier.",
+      "url": "https://skitour.fr/topos/6231"
     }
   },
   {
@@ -1303,7 +1387,13 @@
     "difficulty": "T2",
     "notes": "Depuis le Pont de la Neige (Iseran), par le vallon des Illards puis une arête facile.",
     "source": "camptocamp.org",
-    "source_url": "https://www.camptocamp.org/routes/1788895"
+    "source_url": "https://www.camptocamp.org/routes/1788895",
+    "ski": {
+      "grade": "Ski 2.2–3.1",
+      "route": "Depuis le Pont de la Neige / par les Fonds",
+      "note": "Pas de matériel glacier. Variante par les Fonds en 3.1 (camptocamp).",
+      "url": "https://www.camptocamp.org/routes/1788895"
+    }
   },
   {
     "id": "pointe-de-la-rechasse",
@@ -1314,7 +1404,7 @@
     "massif": "Vanoise",
     "region": "Alpes",
     "difficulty": "T3",
-    "notes": "Uniquement par le versant SE (Drare des Fées) depuis le refuge du col de la Vanoise : la voie normale passe par le glacier de la Réchasse et n'est pas retenue.",
+    "notes": "Uniquement par le versant SE (Drare des Fées) depuis le refuge du col de la Vanoise, à la montée comme à la descente : la voie normale passe par le glacier de la Réchasse et l'arête N (mains courantes et cordes fixes signalées en 2026) ne sont pas retenues.",
     "source": "camptocamp.org",
     "source_url": "https://www.camptocamp.org/routes/1676842",
     "image": {
@@ -1322,6 +1412,12 @@
       "author": "Rémih",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Pointe_de_la_R%C3%A9chasse_@_Col_du_Gollet.jpg"
+    },
+    "ski": {
+      "grade": "Ski 3.1",
+      "route": "Versant SE depuis Termignon (Plan du Lac)",
+      "note": "La voie normale glaciaire par le col de la Vanoise n'est pas retenue.",
+      "url": "https://www.camptocamp.org/routes/753019"
     }
   },
   {
@@ -1341,6 +1437,12 @@
       "author": "Rémih",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Mont_de_P%C3%A9clet_@_Combe_de_Thorens.jpg"
+    },
+    "snowshoe": {
+      "grade": "R3",
+      "route": "Les Bruyères · col de la Chambre",
+      "note": "Environ 1250 m de dénivelé, depuis le domaine des Ménuires / Val Thorens.",
+      "url": "https://www.camptocamp.org/routes/700558"
     }
   },
   {
@@ -1354,7 +1456,13 @@
     "difficulty": "T3",
     "notes": "Par le lac de la Motte et la crête SE, hors sentier sur une arête schisteuse au rocher médiocre ; itinéraire peu fréquenté. Éviter l'arête de Cuguret, équipée de câbles.",
     "source": "camptocamp.org",
-    "source_url": "https://www.camptocamp.org/outings/1336082"
+    "source_url": "https://www.camptocamp.org/outings/1336082",
+    "ski": {
+      "grade": "Ski 3.2",
+      "route": "Boucle NE depuis Certamussat",
+      "note": "Fin sans les skis. Pas de matériel particulier.",
+      "url": "https://skitour.fr/topos/1289"
+    }
   },
   {
     "id": "pic-du-port-de-sullo",
@@ -1392,6 +1500,18 @@
       "author": "Fabrice742",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Pic_de_Lustou.jpg"
+    },
+    "ski": {
+      "grade": "Ski 3.2",
+      "route": "Versant W depuis le Rioumajou",
+      "note": "Arête finale PD- : crampons et piolet. La voie N (glacier) n'est pas retenue.",
+      "url": "https://skitour.fr/topos/6628"
+    },
+    "snowshoe": {
+      "grade": "R4",
+      "route": "Val du Rioumajou",
+      "note": "Environ 1700 m ; fin à pied par la crête, facile mais un peu exposée. Crampons et piolet.",
+      "url": "https://www.camptocamp.org/routes/51817"
     }
   },
   {
@@ -1430,6 +1550,139 @@
       "author": "Luap78",
       "license": "CC BY-SA 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Grande_Fache.jpg"
+    }
+  },
+  {
+    "id": "pic-des-trois-eveches",
+    "name": "Pic des Trois Évêchés",
+    "altitude_m": 3116,
+    "lat": 45.06988,
+    "lon": 6.36504,
+    "massif": "Arves",
+    "region": "Alpes",
+    "difficulty": "T4",
+    "notes": "Depuis Colomban Noir (Valloire) : fin raide dans le schiste décomposé, chutes d'ardoises possibles ; névé résiduel parfois présent. Fait sans matériel en été.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/1205477",
+    "image": {
+      "url": "img/peaks/pic-des-trois-eveches.jpg",
+      "author": "Rémih",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pic_des_Trois_%C3%89v%C3%AAch%C3%A9s_@_C%C3%B4te_Belle.jpg"
+    }
+  },
+  {
+    "id": "pointe-de-la-vallaisonnay",
+    "name": "Pointe de la Vallaisonnay",
+    "altitude_m": 3020,
+    "lat": 45.45838,
+    "lon": 6.81766,
+    "massif": "Vanoise",
+    "region": "Alpes",
+    "difficulty": "T4",
+    "notes": "Versant S depuis le Laisonnay d'en Bas (Champagny) par le refuge de la Glière et le col de la Roche Noire ; hors sentier, fin avec les mains, sans escalade.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/922220",
+    "image": {
+      "url": "img/peaks/pointe-de-la-vallaisonnay.jpg",
+      "author": "Tiia Monto",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pointe_de_la_Vallaisonnay.jpg"
+    }
+  },
+  {
+    "id": "mont-d-ambin",
+    "name": "Mont d'Ambin",
+    "altitude_m": 3378,
+    "lat": 45.15678,
+    "lon": 6.88413,
+    "massif": "Ambin (frontière)",
+    "region": "Alpes",
+    "difficulty": "T4",
+    "notes": "Depuis Maroqua par le refuge d'Ambin et le col de l'Agnel d'Ambin ; court passage avec les mains, sans difficulté. Contourner l'éperon sommital par la gauche (par la droite, terrain alpin au-dessus d'un reste de glacier). Accès au col parfois enneigé en début de saison.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/53876",
+    "image": {
+      "url": "img/peaks/mont-d-ambin.jpg",
+      "author": "F Ceragioli",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Monte_ambin_versante_ovest.jpg"
+    }
+  },
+  {
+    "id": "croix-rousse",
+    "name": "Croix Rousse",
+    "altitude_m": 3571,
+    "lat": 45.26096,
+    "lon": 7.13213,
+    "massif": "Haute Maurienne (frontière)",
+    "region": "Alpes",
+    "difficulty": "T4",
+    "notes": "Voie normale italienne depuis le rifugio Cibrario : immense pierrier suivi aux cairns et marques rouges jusqu'au sommet. Peu de comptes rendus d'été ; neige possible en juillet.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/171235",
+    "image": {
+      "url": "img/peaks/croix-rousse.jpg",
+      "author": "Fulvio Spada from Torino, Italy",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Rifugio_Cibrario_and_the_Croce_Rossa_(6109297098).jpg"
+    }
+  },
+  {
+    "id": "pics-de-clarabide",
+    "name": "Pics de Clarabide",
+    "altitude_m": 3020,
+    "lat": 42.69502,
+    "lon": 0.46649,
+    "massif": "Louron (frontière)",
+    "region": "Pyrénées",
+    "difficulty": "T4",
+    "notes": "Depuis le Pont du Prat par les gorges et le lac de Clarabide, environ 1800 m de dénivelé ; petit pas d'escalade facile (niveau 1). En début de saison, piolet et crampons peuvent être nécessaires si le couloir est enneigé ; il se contourne sinon.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/453195",
+    "image": {
+      "url": "img/peaks/pics-de-clarabide.jpg",
+      "author": "Pacopac",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Coll_de_Gias_(centre),_a_l%27esquerra_el_Clarabide,_a_la_dreta_Punta_Lourde_Rocheblave.jpg"
+    }
+  },
+  {
+    "id": "pic-des-trois-conseillers",
+    "name": "Pic des Trois Conseillers",
+    "altitude_m": 3039,
+    "lat": 42.83111,
+    "lon": 0.11278,
+    "massif": "Néouvielle",
+    "region": "Pyrénées",
+    "difficulty": "T4",
+    "notes": "Depuis le Lienz (vallon de la Glère) par le refuge de la Glère et les lacs Verts, jusqu'à la brèche de Néouvielle. Neige sous la brèche possible jusqu'à fin juillet.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/668858",
+    "image": {
+      "url": "img/peaks/pic-des-trois-conseillers.jpg",
+      "author": "Tournasol7",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pic_des_Trois_Conseillers_(1).jpg"
+    }
+  },
+  {
+    "id": "pic-des-spijeoles",
+    "name": "Pic des Spijeoles",
+    "altitude_m": 3065,
+    "lat": 42.71028,
+    "lon": 0.4847,
+    "massif": "Luchonnais",
+    "region": "Pyrénées",
+    "difficulty": "T4",
+    "notes": "Versant SE (voie normale) depuis les granges d'Astau par le refuge d'Espingo, environ 2000 m de dénivelé ; dalles et final en escalade facile (2b), à la limite du T5. Névés évitables en été.",
+    "source": "camptocamp.org",
+    "source_url": "https://www.camptocamp.org/routes/663086",
+    "image": {
+      "url": "img/peaks/pic-des-spijeoles.jpg",
+      "author": "Daniel VILLAFRUELA.",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pic_des_Spijeoles-19880728.jpg"
     }
   }
 ]

@@ -99,7 +99,7 @@ def test_t5_normal_routes_are_excluded():
 
 def test_roped_ski_routes_are_excluded():
     ski = {p["id"] for p in CATALOG if "ski" in p}
-    assert len(ski) == 39
+    assert len(ski) == 51
     assert not ski & {"grand-astazou", "la-grande-fache"}
 
 
@@ -108,4 +108,5 @@ def test_snowshoe_routes_are_the_sourced_ones():
         "pic-de-caramantran", "mont-buet", "mont-thabor", "vieux-chaillol",
         "pic-du-montcalm", "turon-de-neouvielle", "pic-de-neouvielle",
         "grand-glaiza-punta-merciantaira", "mont-chaberton", "pic-de-campbieil", "pic-maubic",
+        "tete-de-vautisse", "aiguille-de-l-epaisseur", "mont-de-peclet", "pic-de-lustou",
     }

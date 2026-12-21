@@ -360,3 +360,40 @@ une note explicite « à la limite du T5, réservé aux pieds sûrs, au sec uniq
 ni corde obligatoire, elle se fait couramment en randonnée.
 
 **59 sommets au total désormais** (45 avant cet audit).
+
+## 12. Audit, contre-audit et vérification été du 2026-12-21
+
+Quatre agents (un par catégorie : à pied, crampons, ski, raquettes) ont comparé chaque fiche à
+ses sources ; quatre autres ont ensuite contre-vérifié chaque conclusion en ouvrant la source
+et en citant le texte (les conclusions infirmées ont été écartées) ; trois derniers ont vérifié
+que chaque sommet à pied se fait en juillet–août sans crampons, piolet, corde, baudrier, via
+ferrata, main courante obligatoire ni glacier. Toutes les décisions ont été validées une à une.
+
+**Ajoutés** (route camptocamp en source, sans glacier, faits sans matériel en été) : Pic des
+Trois Évêchés (Arves, proéminence 243 m), Pointe de la Vallaisonnay, Mont d'Ambin (éperon final
+par la gauche), Croix Rousse (voie normale italienne), Pics de Clarabide (coordonnées trouvées,
+cf. section 10), Pic des Trois Conseillers (proéminence ~113 m) et Pic des Spijeoles (final en
+2b, à la limite du T5). **Écartés** : Pointe du Lamet (crampons recommandés même sans neige,
+corde si neige) et Pointe de la Sana (reste de glacier avec rimaye).
+
+**Grand Astazou** : T4 → T3 par la voie espagnole de la Pineta (lac Gelé, col Swan) ; la boucle
+par le couloir de Tuquerouye (corde fixe en août 2025) n'est plus la référence. **Pointe de la
+Réchasse** : les mains courantes de 2026 sont sur l'arête N, pas sur le versant SE retenu.
+**Massifs corrigés** : Thabor, Cerces et Galibier en Cerces ; Pain de Sucre, Tête de la Cula et
+Pointe d'Escreins en Queyras.
+
+**Notes été** : Néouvielle (névé parfois jamais fondu), Pointe des Fours (sans crampons à partir
+de mi-août), Grande Sassière (verglas même en août), Ténibre (pas de I), Taillon (chemin fermé en
+août 2026), Fréma et Vautisse (névés début juillet), Pain de Sucre et Clapier (corde parfois
+conseillée, non indispensable).
+
+**Crampons** : Pain de Sucre et Néouvielle passent en « F (estimé) » (aucun grade alpin publié) ;
+Grande Sassière en F (le PD concerne d'autres arêtes) ; ajoutés Pélaou Blanc, Pointe des Fours,
+Campbieil, Turon de Néouvielle et Mont Buet ; retiré Grand Pic de Tapou (« piolets et crampons
+normalement inutiles »). **Ski** : douze blocs ajoutés (Saume, Épaisseur, Cimet, Vautisse,
+Siguret, Pélaou Blanc, Turbat, Lustou, Bézin, Petit Vignemale, Réchasse SE, Bric Froid) ;
+fourchettes corrigées (Pelat, Ténibre, Cerces, Pain de Sucre 4.1). **Raquettes** : quatre blocs
+ajoutés (Vautisse, Épaisseur, Péclet, Lustou) ; Buet en R4 et Vieux Chaillol sourcés sur
+camptocamp ; Montcalm reste en R5 (sourcé).
+
+**66 sommets au total désormais.**
