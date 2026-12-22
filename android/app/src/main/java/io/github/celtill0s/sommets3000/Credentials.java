@@ -87,7 +87,16 @@ final class Credentials {
     /** Déconnexion : oublie le jeton (l'adresse et l'identifiant restent préremplis). */
     static void clear(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .remove("tok_iv").remove("tok_ct").apply();
+                .remove("tok_iv").remove("tok_ct").remove("guest").apply();
+    }
+
+    /** Mode invité hors ligne (catalogue embarqué, sans serveur) : voir LocalSite. */
+    static boolean isGuest(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("guest", false);
+    }
+
+    static void setGuest(Context ctx) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("guest", true).apply();
     }
 
     static String lastServerUrl(Context ctx) {

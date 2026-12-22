@@ -7,6 +7,7 @@
     <string name="username">Identifiant</string>
     <string name="password">Mot de passe</string>
     <string name="login">Se connecter</string>
+    <string name="guest">Continuer sans compte (catalogue hors ligne)</string>
     <string name="error_url">Adresse invalide : elle doit commencer par https://</string>
     <string name="error_empty">Renseigne l\'identifiant et le mot de passe.</string>
     <string name="error_credentials">Identifiant ou mot de passe incorrect.</string>

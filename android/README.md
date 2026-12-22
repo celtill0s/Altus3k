@@ -11,6 +11,11 @@ dépend d'**aucun navigateur** installé sur le téléphone (Chrome, Brave, Duck
   se connecte au serveur, puis ne garde que le **jeton de session** — jamais le mot de passe —,
   chiffré avec une clé du coffre Android (AndroidKeyStore) et exclu des sauvegardes. Les droits
   sont ceux du compte : un invité ne voit que le catalogue, un membre son propre espace.
+- **Continuer sans compte** (même écran) : le catalogue seul, sans aucun serveur. Le site est
+  embarqué dans l'APK (copie de `static/` au build) et servi par l'appli elle-même
+  (`LocalSite.java`) : carte, fiches, vues crampons, ski et raquettes fonctionnent même en mode
+  avion (fond de carte excepté, qui reste en ligne). Rien à cocher ni à envoyer ; le catalogue
+  est celui de la version de l'APK. L'icône « porte de sortie » ramène à l'écran de connexion.
 - **Session** : le jeton est confié à la vue web (cookie), qui l'envoie seule avec chaque
   requête, y compris celles du service worker : le **hors-ligne** fonctionne (voir [Fonctionnalités en détail](../docs/fonctionnalites.md)). Si la session prend fin (mot de passe changé, compte supprimé, déconnexion depuis
   un autre appareil), l'appli revient d'elle-même à l'écran de connexion, avec une explication.

@@ -31,7 +31,7 @@ public class LoginActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getIntent().getStringExtra(EXTRA_MESSAGE) == null && getIntent().getStringExtra(EXTRA_INFO) == null
-                && Credentials.load(this) != null) {
+                && (Credentials.load(this) != null || Credentials.isGuest(this))) {
             openMap();
             return;
         }
@@ -56,6 +56,10 @@ public class LoginActivity extends Activity {
         if (info != null) showInfo(info);
 
         loginButton.setOnClickListener(v -> attemptLogin());
+        findViewById(R.id.guest).setOnClickListener(v -> {
+            Credentials.setGuest(this);
+            openMap();
+        });
         passwordField.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 attemptLogin();

@@ -80,6 +80,15 @@
             android:text="@string/login"
             android:textColor="#FFFFFF" />
 
+        <Button
+            android:id="@+id/guest"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/guest"
+            android:textColor="@color/brand_dark" />
+
         <ProgressBar
             android:id="@+id/progress"
             android:layout_width="wrap_content"

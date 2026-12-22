@@ -1239,3 +1239,45 @@ def test_activity_views_have_zones_outline_sort_and_todo_filter(open_page, activ
         expect(items).to_have_count(len(region_peaks))
     else:
         expect(items).not_to_have_count(total)
+
+
+def test_offline_guest_without_server(browser):
+    """Appli Android, « Continuer sans compte » : la page tourne sans serveur, servie depuis l'APK
+    (copie de static/). Reproduit le routage de android/…/LocalSite.java ; aucune requête ne doit
+    partir ailleurs que vers l'origine locale (tuiles exceptées)."""
+    origin = "https://appassets.androidplatform.net"
+    types = {"html": "text/html", "js": "text/javascript", "css": "text/css", "json": "application/json",
+             "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
+    other, errors = [], []
+
+    def local(route):
+        path = route.request.url[len(origin):].split("?")[0]
+        if path == "/api/me":
+            return route.fulfill(status=200, json={"username": "invité", "role": "guest", "local": True})
+        if path in ("/", "/index.html"):
+            path = "/index.html"
+        elif path == "/sw.js" or path.startswith("/api/"):
+            return route.fulfill(status=404, json={"error": "hors ligne"})
+        f = storage.STATIC_DIR / path.lstrip("/")
+        if ".." in path or not f.is_file():
+            return route.fulfill(status=404, json={"error": "introuvable"})
+        route.fulfill(status=200, body=f.read_bytes(), content_type=types.get(f.suffix[1:], "application/octet-stream"))
+
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    ctx.route(TILES, lambda route: route.abort())
+    ctx.route(f"{origin}/**", local)
+    ctx.on("request", lambda r: None if r.url.startswith(origin) or TILES.match(r.url) else other.append(r.url))
+    page = ctx.new_page()
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(origin + "/")
+    expect(page.locator("#list .peak-item")).to_have_count(len(CATALOG))
+    page.locator("#list .peak-item").filter(has_text="Mont Buet").click()
+    expect(page.locator("#peak-panel")).to_contain_text("3096 m")
+    page.click("#ski-view-open")
+    expect(page.locator("#ski-peaks-list .peak-item")).to_have_count(sum("ski" in p for p in CATALOG))
+    assert page.evaluate("document.body.classList.contains('no-space')")
+    expect(page.locator("#account-password")).to_be_hidden()  # rien à changer sans serveur
+    expect(page.locator("#offline-download")).to_be_hidden()  # l'APK embarque déjà le site
+    ctx.close()
+    assert not errors, errors
+    assert not other, other

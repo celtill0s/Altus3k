@@ -25,6 +25,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
     private ImageButton exitButton;
     private volatile boolean exitHiddenByPage = false; // écran du site par-dessus la carte
     private Credentials credentials;
+    private boolean guest; // invité hors ligne : site embarqué (LocalSite), aucun serveur
     private final AtomicBoolean loggingOut = new AtomicBoolean(false);
 
     private ValueCallback<Uri[]> pendingFiles;
@@ -61,7 +63,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         credentials = Credentials.load(this);
-        if (credentials == null) {
+        guest = credentials == null && Credentials.isGuest(this);
+        if (credentials == null && !guest) {
             backToLogin(null, null);
             return;
         }
@@ -94,6 +97,11 @@ public class MainActivity extends Activity {
 
         // Session : le cookie délivré à la connexion est confié à la vue web, qui l'envoie ensuite
         // d'elle-même avec chaque requête (page, service worker, envois de photos…).
+        if (guest) {
+            if (savedInstanceState != null) webView.restoreState(savedInstanceState);
+            else webView.loadUrl(LocalSite.ORIGIN + "/");
+            return;
+        }
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
         cookies.setCookie(credentials.serverUrl, credentials.sessionCookie(), ok -> {
@@ -180,6 +188,11 @@ public class MainActivity extends Activity {
     }
 
     private void confirmLogout() {
+        if (guest) {
+            Credentials.clear(this);
+            backToLogin(null, null);
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setMessage(R.string.logout_confirm)
                 .setPositiveButton(R.string.logout, (d, w) -> {
@@ -215,7 +228,7 @@ public class MainActivity extends Activity {
         if (!loggingOut.compareAndSet(false, true)) return;
         runOnUiThread(() -> {
             Credentials.clear(this);
-            backToLogin(getString(R.string.error_rejected), null);
+            backToLogin(guest ? null : getString(R.string.error_rejected), null);
         });
     }
 
@@ -230,6 +243,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isOwnServer(Uri uri) {
+        if (guest) return LocalSite.handles(uri);
         return uri.getHost() != null && uri.getHost().equalsIgnoreCase(credentials.host())
                 && ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()));
     }
@@ -243,6 +257,12 @@ public class MainActivity extends Activity {
     }
 
     private class AppWebViewClient extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            if (guest && LocalSite.handles(request.getUrl())) return LocalSite.serve(getAssets(), request.getUrl());
+            return null; // carte, météo… : réseau, comme d'habitude
+        }
+
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             Uri u = Uri.parse(url);

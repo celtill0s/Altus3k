@@ -98,7 +98,8 @@ body.no-space .personal-only,
 body.no-space .pop-done-row,
 body.no-space .pop-comment-row,
 body.no-space .photos-row,
-body.no-space .gpx-row { display: none !important; }
+body.no-space .gpx-row,
+body.app-local .server-only { display: none !important; }
 /* Lecture seule (admin consultant l'espace d'un autre) : pas de boutons de modification. */
 body.readonly .editable-only,
 body.readonly .photos-add,

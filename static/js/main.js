@@ -45,6 +45,7 @@ async function start() {
   session.viewingOther = session.space !== null && session.space !== me.username;
   session.canEdit = session.space !== null && !session.viewingOther;
   document.body.classList.toggle('no-space', session.space === null);
+  document.body.classList.toggle('app-local', !!me.local); // appli Android sans serveur (LocalSite)
   document.body.classList.toggle('readonly', !session.canEdit);
   initStorageBanner(me.storage, session.canEdit);
   initAccount();

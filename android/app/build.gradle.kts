@@ -50,6 +50,9 @@ android {
         }
     }
 
+    // Site embarqué pour le mode invité hors ligne (LocalSite) : static/ en assets de l'APK.
+    sourceSets["main"].assets.srcDir(rootDir.resolve("../static"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
