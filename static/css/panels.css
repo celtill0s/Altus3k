@@ -151,7 +151,7 @@
 }
 @media (max-width: 760px) {
   /* ⚙ et Mes 3000 deviennent des onglets plein écran, au-dessus de la barre d'onglets. */
-  #settings-panel, #mine-view { bottom: var(--tabbar-h); width: 100vw; border-left: none; box-shadow: none; }
+  #settings-panel, #mine-view { bottom: var(--tabbar-h); width: 100vw; border-left: none; box-shadow: none; background: var(--panel); }
   #settings-open, #mine-open { display: none; }
   #tab-bar {
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 2100;

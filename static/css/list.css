@@ -99,7 +99,7 @@
    plein écran, au-dessus de la barre d'onglets. Filtres et calques : onglet Profil (⚙). */
 @media (max-width: 760px) {
   #sidebar { display: none; }
-  .sidebar-glass { background: var(--glass-sidebar-mobile); border: none; }
+  .sidebar-glass { background: var(--bg); border: none; } /* opaque : la carte ne transparaît pas */
   #app.mobile-list-open #sidebar {
     display: flex;
     position: fixed;
@@ -108,7 +108,7 @@
     z-index: 1100;
     width: auto;
     border: none;
-    background: var(--glass-sidebar-mobile);
+    background: var(--bg);
   }
   #app.mobile-list-open #sidebar-top { padding-top: 66px; }
   body #map-toolbar { z-index: 1101; }

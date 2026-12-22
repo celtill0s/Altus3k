@@ -5,6 +5,7 @@
 import { setMobileListOpen } from './sidebar.js';
 import { setSettingsOpen } from './settings.js';
 import { setMineOpen } from './mine.js';
+import { resetView } from './map.js';
 
 // Dans une vue ski / crampons / raquettes, « Carte » et « Liste » pilotent la carte et la liste de cette vue.
 const openActivityView = () => document.querySelector('.summit-map-view:not([hidden])');
@@ -41,6 +42,8 @@ export function initTabs() {
   document.querySelectorAll('#tab-bar button').forEach(btn => {
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });
+  // Double appui sur « Carte » : retour à la vue de départ (Alpes et Pyrénées, dézoomée).
+  document.getElementById('tab-map').addEventListener('dblclick', () => { if (!openActivityView()) resetView(true); });
   const toggle = (tab) => () => setTab(currentTab() === tab ? 'map' : tab);
   document.getElementById('settings-open').addEventListener('click', toggle('profile'));
   document.getElementById('mine-open').addEventListener('click', toggle('mine'));

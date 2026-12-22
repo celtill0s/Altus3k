@@ -852,16 +852,20 @@ def test_mobile_tab_bar(open_page):
     expect(page.locator("#tab-bar")).to_be_visible()
     expect(page.locator("#settings-open")).to_be_hidden()
     expect(page.locator("#sidebar")).to_be_hidden()
+    opaque = "e => getComputedStyle(e).backgroundColor.startsWith('rgb(')"  # pas de rgba : la carte ne transparaît pas
     page.click("#tab-list")
     expect(page.locator("#sidebar")).to_be_visible()
     expect(page.locator("#tab-list")).to_have_class(re.compile("active"))
+    assert page.locator("#sidebar").evaluate(opaque)
     page.click("#tab-mine")
     expect(page.locator("#sidebar")).to_be_hidden()
     expect(page.locator("#mine-view")).to_be_visible()
+    assert page.locator("#mine-view").evaluate(opaque)
     expect(page.locator("#mine-view .mine-ring-count")).to_have_text(f"0/{len(CATALOG)}")
     page.click("#tab-profile")
     expect(page.locator("#mine-view")).to_be_hidden()
     expect(page.locator("#settings-panel #account-bar")).to_be_visible()
+    assert page.locator("#settings-panel").evaluate(opaque)
     # Fermer le panneau par sa croix revient à l'onglet Carte.
     page.click("#settings-close")
     expect(page.locator("#tab-map")).to_have_class(re.compile("active"))
@@ -871,6 +875,22 @@ def test_mobile_tab_bar(open_page):
     expect(page.locator("#sidebar")).to_be_hidden()
     expect(page.locator("#tab-map")).to_have_class(re.compile("active"))
 
+
+
+def test_double_tap_map_tab_resets_view(open_page):
+    """Double appui sur l'onglet « Carte » : retour à la vue de départ, dézoomée."""
+    page = open_page("bob")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.reload()
+    page.wait_for_selector(".peak-item", state="attached")
+    get_map = """async () => (await import(document.querySelector('script[type=module]').src.replace(/main\\.js.*$/, 'map.js'))).map"""
+    start = page.evaluate(f"async () => {{ const m = await ({get_map})(); return [m.getZoom(), m.getCenter().lat, m.getCenter().lng]; }}")
+    page.evaluate(f"async () => (await ({get_map})()).setView([45.9, 6.9], 13, {{ animate: false }})")
+    page.dblclick("#tab-map")
+    page.evaluate(f"async () => {{ window.__map = await ({get_map})(); }}")
+    page.wait_for_function(f"() => window.__map.getZoom() === {start[0]}")
+    end = page.evaluate(f"async () => {{ const m = await ({get_map})(); return [m.getCenter().lat, m.getCenter().lng]; }}")
+    assert end == pytest.approx(start[1:], abs=0.05)
 
 def test_guest_has_no_mine_tab(open_page):
     page = open_page("gus")

@@ -33,9 +33,13 @@ export function flyToVisible(latlng, zoom, options) {
 
 // Départ : cadré sur les 3000 (Pyrénées à l'ouest, Alpes à l'est, catalogue : 42,7-46,0° N,
 // -0,2-7,4° E), pas sur toute la France.
-map.fitBounds([[42.2, -1.0], [46.5, 8.0]], {
-  paddingTopLeft: [hiddenLeftWidth(document.getElementById('sidebar')) + 8, 64], paddingBottomRight: [8, 8]
-});
+// Aussi au double appui sur l'onglet « Carte » (js/tabs.js).
+export function resetView(animate = false) {
+  map.fitBounds([[42.2, -1.0], [46.5, 8.0]], {
+    paddingTopLeft: [hiddenLeftWidth(document.getElementById('sidebar')) + 8, 64], paddingBottomRight: [8, 8], animate
+  });
+}
+resetView();
 
 // --- Fonds de carte ---
 // IGN : flux WMTS public de la Géoplateforme (data.geopf.fr), gratuit et sans clé. Le SCAN 25
