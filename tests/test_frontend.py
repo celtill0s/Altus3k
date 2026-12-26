@@ -353,6 +353,26 @@ def test_compass_rotates_and_resets_north(open_page):
     expect(page.locator("#ski-map .compass-control a")).to_be_visible()
 
 
+def test_outline_follows_map_during_rotate_and_pinch(open_page):
+    """Geste à deux doigts qui tourne ET zoome (carte déjà tournée) : le contour de la France reste
+    sur la carte. leaflet-rotate le redessinait sans le recalculer à l'échelle du pincement en cours."""
+    page = open_page("bob")
+    map_module = "document.querySelector('script[type=module]').src.replace(/main\\.js.*$/, 'map.js')"
+    offset = page.evaluate(f"""async () => {{
+      const {{ map }} = await import({map_module});
+      map.setView([47, 2.5], 5.5, {{ animate: false }});
+      map.setBearing(40);
+      map._move(map.getCenter(), 6, {{ pinch: true }});  // pincement en cours : pas de zoomend
+      map.setBearing(45);
+      const path = document.querySelector('.france-outline');
+      const drawn = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());  // Dunkerque
+      const box = map.getContainer().getBoundingClientRect();
+      const want = map.latLngToContainerPoint([51.088, 2.522]);
+      return Math.hypot(drawn.x - want.x - box.x, drawn.y - want.y - box.y);
+    }}""")
+    assert offset < 2, f"contour décalé de {offset:.0f} px"
+
+
 def test_3d_view_opens_and_closes(open_page):
     page = open_page("bob")
     open_peak(page, "Ouille Noire")

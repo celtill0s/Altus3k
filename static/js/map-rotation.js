@@ -24,6 +24,14 @@ const touchGeometry = (map, e) => {
   return { deg: Math.atan2(v.y, v.x) * 180 / Math.PI, dist: a.distanceTo(b) };
 };
 const isRotated = (map) => Math.abs(((map.getBearing() + 180) % 360 + 360) % 360 - 180) > 0.5;
+// leaflet-rotate redessine les tracés (contour de la France, zones de massifs) à chaque rotation
+// sans les recalculer à l'échelle du moment : pendant un geste à deux doigts qui tourne ET zoome,
+// ils dérivaient loin de la carte jusqu'à la fin du geste. On les recalcule entièrement.
+const rendererEvents = L.Renderer.prototype.getEvents;
+L.Renderer.prototype.getEvents = function () {
+  return L.extend(rendererEvents.call(this), { rotate: this._reset });
+};
+
 const gestures = L.Map.TouchGestures?.prototype;
 if (gestures) {
   const { _onTouchStart: start, _onTouchMove: move, _onTouchEnd: end } = gestures;
